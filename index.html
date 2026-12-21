@@ -298,7 +298,9 @@
           <button class="btn-gray" id="btn-change-pass" style="width:100%;">Changer le mot de passe</button>
         </div>
         <div class="card pad">
-          <button class="btn-red" id="btn-logout">Se déconnecter</button>
+                    <button class="btn-gray" id="btn-open-privacy" style="width:100%; margin-bottom:10px;">📜 Politique de confidentialité</button>
+          <button class="btn-red" id="btn-logout" style="margin-bottom:10px;">Se déconnecter</button>
+          <button class="btn-red" id="btn-delete-account" style="background:#dc2626; color:#fff;">🗑️ Supprimer définitivement mon compte</button>
                   </div>
       </div>
     </div>
@@ -624,7 +626,22 @@
     document.getElementById("btn-avatar").onclick = async () => { const f = document.getElementById("avatar-file").files.item(0); if (!f) return alert("Appuyez sur + pour choisir une photo."); const res = await uploadMedia(f, "image"); await db.collection("profiles").doc(currentUser.uid).update({ avatar_url: res.url }); myProfile.avatar_url = res.url; openProfile(currentUser.uid); };
     document.getElementById("btn-cover").onclick = async () => { const f = document.getElementById("cover-file").files.item(0); if (!f) return alert("Appuyez sur + pour choisir une couverture."); const res = await uploadMedia(f, "image"); await db.collection("profiles").doc(currentUser.uid).update({ cover_url: res.url }); openProfile(currentUser.uid); };
     document.getElementById("btn-lock-toggle").onclick = async () => { const snap = await db.collection("profiles").doc(currentUser.uid).get(), next = !(snap.data().locked); await db.collection("profiles").doc(currentUser.uid).update({ locked: next }); alert(next ? "Profil verrouillé 🔒" : "Profil public 🌍"); };
-          document.getElementById("btn-change-pass").onclick = async () => { const np = document.getElementById("set-new-pass").value; if (np.length < 6) return alert("6 caractères min."); setLoading(true); try { await currentUser.updatePassword(np); document.getElementById("set-new-pass").value = ""; alert("Mot de passe modifié !"); } catch (e) { alert("Reconnectez-vous d'abord : " + e.message); } finally { setLoading(false); } };
+          document.getElementById("btn-change-pass").onclick = async () => { const np = document.getElementById("set-new-pass").value; if (np.length < 6) return alert("6 caractères min."); setLoading(true); try { await currentUser.updatePassword(np); document.getElementById("set-new-pass").value = ""; alert("Mot de passe modifié !"); } catch (e) { alert("Reconnectez-vous d'abord : " + e.message); } finally { setLoading(false); } };    document.getElementById("btn-open-privacy").onclick = () => {
+      window.open("https://connectpeople-dt6p." + "vercel" + ".app/privacy.html", "_blank");
+    };
+
+    document.getElementById("btn-delete-account").onclick = async () => {
+      if (!confirm("Voulez-vous vraiment supprimer définitivement votre compte ConnectPeople et toutes vos données ? Cette action est irréversible.")) return;
+      setLoading(true, "Suppression du compte...");
+      try {
+        const uid = currentUser.uid;
+        await db.collection("profiles").doc(uid).delete();
+        await currentUser.delete();
+        alert("Votre compte a été supprimé.");
+      } catch (e) {
+        alert("Par sécurité, déconnectez-vous et reconnectez-vous avant de supprimer votre compte (" + e.message + ").");
+      } finally { setLoading(false); }
+    };
 
     document.getElementById("btn-upload").onclick = async () => {
       const files = document.getElementById("post-file").files, caption = document.getElementById("post-caption").value.trim(), privacy = document.getElementById("post-privacy").value;
