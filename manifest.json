@@ -7,6 +7,13 @@
   "scope": "/",
   "short_name": "ConnectPeople",
   "start_url": "/",
-  "theme_color": "#ffffff",
-  "description": "Réseau social pour se faire des amis et partager des photos"
+  "theme_color": "#1877f2",
+  "description": "Reseau social pour se faire des amis et partager des photos",
+  "icons": [
+    {
+      "src": "https://cloudinary.com",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
 }
