@@ -40,15 +40,13 @@
     .btn-gray { background: #e4e6eb; color: #050505; border: none; padding: 8px 14px; border-radius: 6px; font-weight: 600; font-size: 13px; }
     .btn-red { background: #fee2e2; color: #dc2626; border: none; padding: 10px; border-radius: 8px; font-weight: 700; width: 100%; font-size: 14px; }
 
-    /* Bouton + moderne pour ajouter photos/vidéos */
-    .plus-picker { width: 64px; height: 64px; border-radius: 14px; border: 2px dashed var(--fb); background: #e7f3ff; color: var(--fb); font-size: 32px; font-weight: 700; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+    .plus-picker { width: 64px; height: 64px; border-radius: 14px; border: 2px dashed var(--fb); background: #e7f3ff; color: var(--fb); font-size: 32px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .picker-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
     .file-badge { font-size: 13px; color: var(--muted); font-weight: 600; }
 
-    /* Stories */
     .stories-bar { display: flex; gap: 10px; overflow-x: auto; padding: 6px 2px 12px; margin-bottom: 8px; scrollbar-width: none; }
     .stories-bar::-webkit-scrollbar { display: none; }
-    .story-card { width: 96px; height: 150px; border-radius: 14px; background: #222; flex-shrink: 0; position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; padding: 8px; color: #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
+    .story-card { width: 96px; height: 150px; border-radius: 14px; background: #222; flex-shrink: 0; position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; padding: 8px; color: #fff; }
     .story-card img, .story-card video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.85; }
     .story-ring { width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--fb); background: var(--fb); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; z-index: 2; overflow: hidden; }
     .story-ring img { position: static; width: 100%; height: 100%; opacity: 1; }
@@ -58,18 +56,20 @@
     .floating-heart { position: absolute; bottom: 85px; font-size: 32px; pointer-events: none; z-index: 20; animation: floatHeart 1.3s ease-out forwards; }
     .story-footer { position: relative; z-index: 10; padding: 14px 18px 24px; background: linear-gradient(to top, rgba(0,0,0,0.85), transparent); display: flex; justify-content: space-between; align-items: center; }
 
-    /* Profil Facebook & Compteurs */
     .cover-box { height: 165px; background: linear-gradient(135deg, #1877f2, #00c6ff); position: relative; }
     .cover-box img { width: 100%; height: 100%; object-fit: cover; }
-    .pfp-wrap { width: 112px; height: 112px; border-radius: 50%; border: 4px solid #fff; margin: -56px auto 8px; position: relative; background: var(--fb); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: 800; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+    .pfp-wrap { width: 112px; height: 112px; border-radius: 50%; border: 4px solid #fff; margin: -56px auto 8px; position: relative; background: var(--fb); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: 800; overflow: hidden; }
     .pfp-wrap img { width: 100%; height: 100%; object-fit: cover; }
     .stats-bar { display: flex; justify-content: space-around; padding: 10px 0; margin: 10px 0; border-top: 1px solid #e4e6eb; border-bottom: 1px solid #e4e6eb; }
-    .stat-box strong { display: block; font-size: 17px; color: var(--text); }
+    .stat-box strong { display: block; font-size: 17px; }
     .stat-box span { font-size: 12px; color: var(--muted); }
-    .mini-av { width: 50px; height: 50px; border-radius: 50%; background: var(--fb); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 19px; margin-right: 12px; flex-shrink: 0; overflow: hidden; }
-    .mini-av img { width: 100%; height: 100%; object-fit: cover; }
 
-    /* Multi-photos grille Facebook */
+    .av-wrap { position: relative; display: inline-flex; margin-right: 12px; flex-shrink: 0; }
+    .mini-av { width: 50px; height: 50px; border-radius: 50%; background: var(--fb); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 19px; overflow: hidden; }
+    .mini-av img { width: 100%; height: 100%; object-fit: cover; }
+    .av-badge { position: absolute; top: -3px; right: -3px; background: #e41e3f; color: #fff; font-size: 10px; font-weight: 800; padding: 2px 5px; border-radius: 10px; border: 2px solid #fff; z-index: 5; }
+    .sec-title { font-size: 14px; font-weight: 700; color: var(--muted); margin: 14px 2px 8px; display: flex; align-items: center; gap: 6px; }
+
     .post-head { display: flex; align-items: center; padding: 12px 14px 8px; }
     .post-media { width: 100%; max-height: 440px; object-fit: cover; background: #000; display: block; }
     .multi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px; background: #000; position: relative; }
@@ -77,51 +77,41 @@
     .more-badge { position: absolute; bottom: 0; right: 0; width: 50%; height: 195px; background: rgba(0,0,0,0.55); color: #fff; font-size: 28px; font-weight: 800; display: flex; align-items: center; justify-content: center; pointer-events: none; }
     #album-scroll { flex: 1; overflow-y: auto; padding: 16px 0; display: flex; flex-direction: column; gap: 12px; }
     #album-scroll img { width: 100%; max-height: 80vh; object-fit: contain; background: #111; }
-
     .post-stats { padding: 8px 14px; font-size: 13px; color: var(--muted); display: flex; justify-content: space-between; border-bottom: 1px solid #e4e6eb; }
     .post-actions { display: flex; border-bottom: 1px solid #e4e6eb; }
     .act-btn { flex: 1; background: none; border: none; padding: 10px 4px; font-size: 13px; font-weight: 600; color: var(--muted); display: flex; align-items: center; justify-content: center; gap: 5px; }
     .cmt-zone { padding: 10px 14px; background: #f9fafb; }
     .cmt-item { font-size: 13px; background: #eff2f5; padding: 7px 11px; border-radius: 12px; margin-bottom: 6px; }
-    .messages { height: 52vh; overflow-y: auto; padding: 10px; background: #f0f2f5; border-radius: 12px; margin-bottom: 8px; display: flex; flex-direction: column; gap: 8px; }
-    .msg { padding: 9px 13px; border-radius: 18px; max-width: 78%; font-size: 14px; word-wrap: break-word; }
-    .msg.sent { background: #0084ff; color: #fff; align-self: flex-end; }
-    .msg.received { background: #e4e6eb; color: #050505; align-self: flex-start; }
-    .msg img.gif-msg { width: 160px; border-radius: 10px; display: block; }
-    .picker-box { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 8px; margin-bottom: 8px; max-height: 150px; overflow-y: auto; }
-    .emoji-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; font-size: 22px; text-align: center; }
-    .gif-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-    .gif-grid img { width: 100%; height: 70px; object-fit: cover; border-radius: 8px; }
-    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid #e4e6eb; display: flex; padding: 6px 0 10px; z-index: 30; }
-    .nav-btn { flex: 1; background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--muted); font-size: 10px; font-weight: 600; }
-    .nav-btn span.i { font-size: 20px; }
-    .nav-btn.active { color: var(--fb); }    /* Interface Messenger Sombre */
-    #view-chat { background: #18191a; color: #e4e6eb; border-radius: 16px; overflow: hidden; margin-top: -4px; }
+
+    /* Messenger Plein Écran Sombre */
+    #view-chat { position: fixed; inset: 0; z-index: 100; background: #18191a; color: #e4e6eb; display: flex; flex-direction: column; }
     .msg-top-bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: #242526; border-bottom: 1px solid #3a3b3c; }
     .msg-user-meta { display: flex; align-items: center; gap: 10px; }
     .msg-top-icons button { background: none; border: none; color: #0084ff; font-size: 19px; margin-left: 12px; }
-    #view-chat .messages { background: #18191a; height: 56vh; border-radius: 0; margin: 0; padding: 12px; }
+    .online-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #1877f2; margin-right: 4px; box-shadow: 0 0 6px #1877f2; }
+    #view-chat .messages { flex: 1; overflow-y: auto; padding: 12px; background: #18191a; display: flex; flex-direction: column; gap: 8px; }
     .chat-welcome { text-align: center; padding: 18px 14px; color: #b0b3b8; font-size: 12px; }
     .chat-welcome h3 { color: #e4e6eb; font-size: 19px; margin: 8px 0; }
     .quick-pills { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
     .pill-btn { background: #3a3b3c; color: #e4e6eb; border: none; padding: 7px 12px; border-radius: 18px; font-size: 12px; font-weight: 600; }
-    #view-chat .msg.received { background: #303030; color: #e4e6eb; }
-    #view-chat .msg.sent { background: #0084ff; color: #fff; }
+    .msg { padding: 9px 13px; border-radius: 18px; max-width: 78%; font-size: 14px; word-wrap: break-word; }
+    .msg.sent { background: #0084ff; color: #fff; align-self: flex-end; }
+        .msg.received { background: #303030; color: #e4e6eb; align-self: flex-start; }
+    .msg img.gif-msg { width: 160px; border-radius: 10px; display: block; }
     .msg-bottom-bar { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: #242526; border-top: 1px solid #3a3b3c; }
     .msg-bottom-bar input { background: #3a3b3c; border: none; color: #fff; border-radius: 20px; padding: 9px 14px; margin: 0; flex: 1; }
     .chat-ico { background: none; border: none; color: #0084ff; font-size: 20px; padding: 2px 4px; }
-    #chat-settings-panel { background: #242526; padding: 12px; border-bottom: 1px solid #3a3b3c; font-size: 13px; color: #e4e6eb; }  
-     /* Chat Plein Écran & Badges Rouges Facebook */
-    #view-chat { position: fixed; inset: 0; z-index: 100; background: #18191a; border-radius: 0; margin: 0; display: flex; flex-direction: column; }
-    #view-chat .messages { flex: 1; height: auto; }
-    .online-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #1877f2; margin-right: 4px; box-shadow: 0 0 6px #1877f2; }
-    .nav-btn { position: relative; }
+    #chat-settings-panel { background: #242526; padding: 12px; border-bottom: 1px solid #3a3b3c; font-size: 13px; }
+    .picker-box { background: #242526; border-top: 1px solid #3a3b3c; padding: 8px; max-height: 150px; overflow-y: auto; }
+    .emoji-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; font-size: 22px; text-align: center; }
+    .gif-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .gif-grid img { width: 100%; height: 70px; object-fit: cover; border-radius: 8px; }
+
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid #e4e6eb; display: flex; padding: 6px 0 10px; z-index: 30; }
+    .nav-btn { flex: 1; background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--muted); font-size: 10px; font-weight: 600; position: relative; }
+    .nav-btn span.i { font-size: 20px; }
+    .nav-btn.active { color: var(--fb); }
     .red-badge { position: absolute; top: 2px; right: 18%; background: #e41e3f; color: #fff; font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 10px; border: 2px solid #fff; }
-      /* Badge nouvelles publications sur photo de profil & sections 48h */
-    .av-wrap { position: relative; display: inline-flex; margin-right: 12px; flex-shrink: 0; }
-    .av-wrap .mini-av { margin-right: 0; }
-    .av-badge { position: absolute; top: -3px; right: -3px; background: #e41e3f; color: #fff; font-size: 10px; font-weight: 800; padding: 2px 5px; border-radius: 10px; border: 2px solid #fff; z-index: 5; }
-    .sec-title { font-size: 14px; font-weight: 700; color: var(--muted); margin: 14px 2px 8px; display: flex; align-items: center; gap: 6px; }
   </style>
 </head>
 <body>
@@ -166,7 +156,8 @@
       <button class="btn" id="btn-signup" style="background:#42b72a;">Créer un nouveau compte</button>
     </div>
   </div>
-   <!-- APPLICATION PRINCIPALE -->
+
+  <!-- APPLICATION PRINCIPALE -->
   <div id="app-screen" class="hidden">
     <header>
       <div class="logo" id="nav-logo">ConnectPeople</div>
@@ -174,7 +165,7 @@
     </header>
 
     <div class="container">
-      <!-- 1. MESSAGES (OUVERT EN PREMIER) -->
+      <!-- 1. MESSAGES -->
       <div id="view-messages" class="anim">
         <h3 style="margin-bottom:10px; font-size:19px;">Discussions</h3>
         <div id="chats-list"></div>
@@ -206,7 +197,7 @@
         </div>
 
         <div id="chat-box" class="messages"></div>
-        <div id="picker-area" class="picker-box hidden" style="background:#242526; border-color:#3a3b3c;"></div>
+        <div id="picker-area" class="picker-box hidden"></div>
 
         <input type="file" id="chat-img-file" accept="image/*" class="hidden">
         <div class="msg-bottom-bar">
@@ -218,6 +209,8 @@
           <button class="chat-ico" id="btn-send">👍</button>
         </div>
       </div>
+
+      <!-- 2. PERSONNES + STORIES + SUGGESTIONS -->
       <div id="view-people" class="hidden anim">
         <input type="file" id="story-file" accept="image/*,video/*" class="hidden">
         <div class="stories-bar" id="stories-container"></div>
@@ -247,7 +240,7 @@
         <div id="requests-container"></div>
       </div>
 
-      <!-- 5. PROFIL FACEBOOK (COMPTEURS + MULTI-PHOTOS) -->
+      <!-- 5. PROFIL FACEBOOK -->
       <div id="view-profile" class="hidden anim">
         <button class="btn-gray" id="btn-back-profile" style="margin-bottom:10px;">← Retour</button>
         <div class="card" id="profile-fb-header"></div>
@@ -303,17 +296,17 @@
         </div>
         <div class="card pad">
           <button class="btn-red" id="btn-logout">Se déconnecter</button>
-        </div>
+                  </div>
       </div>
     </div>
 
-        <nav class="bottom-nav">
+    <nav class="bottom-nav">
       <button class="nav-btn active" id="tab-messages"><span class="i">💬</span><span class="red-badge hidden" id="badge-msg">0</span><span>Messages</span></button>
       <button class="nav-btn" id="tab-people"><span class="i">👥</span><span>Personnes</span></button>
       <button class="nav-btn" id="tab-videos"><span class="i">🎬</span><span>Vidéos</span></button>
       <button class="nav-btn" id="tab-requests"><span class="i">🔔</span><span class="red-badge hidden" id="badge-req">0</span><span>Demandes</span></button>
       <button class="nav-btn" id="tab-me"><span class="i">👤</span><span>Profil</span></button>
-        </nav>
+    </nav>
   </div>
     <script>
     const firebaseConfig = {
@@ -330,6 +323,7 @@
     auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
     const CLOUD_NAME = "fnv8useb", UPLOAD_PRESET = "connectpeople";
     let currentUser = null, myProfile = { full_name: "Utilisateur", bio: "" }, activeChatId = null, unsubChat = null;
+    let chatPeerData = {}, isEphemeral = false, mediaRecorder = null, audioChunks = new Array();
 
     const EMOJIS = ["😀","😂","😍","🥰","😎","😭","😡","👍","👎","❤️","🔥","🎉","🙏","👏","🤝","💪","🥳","🤔","😱","😴","🤩","💯","✨","🌹","🎂","🎶","📸","🎬","⚽","🇲🇬"];
 
@@ -339,7 +333,7 @@
       el.classList.toggle("hidden", !show);
     }
 
-        function avHtml(p, isLocked = false, big = false, newCount = 0) {
+    function avHtml(p, isLocked = false, big = false, newCount = 0) {
       const cls = big ? "pfp-wrap" : "mini-av";
       const badge = (!big && newCount > 0) ? `<span class="av-badge">${newCount > 9 ? '9+' : newCount}</span>` : "";
       let inner = "";
@@ -347,8 +341,7 @@
       else if (p && p.avatar_url) inner = `<div class="${cls}"><img src="${p.avatar_url}"></div>`;
       else inner = `<div class="${cls}">${(p && p.full_name) ? p.full_name.charAt(0).toUpperCase() : "U"}</div>`;
       return big ? inner : `<div class="av-wrap">${inner}${badge}</div>`;
-        }
-      
+    }
 
     async function uploadMedia(file, type = "auto") {
       setLoading(true, "Envoi en cours...");
@@ -366,50 +359,36 @@
       }
     }
 
-    document.getElementById("vid-file").onchange = (e) => {
-      document.getElementById("vid-badge").innerText = e.target.files.length ? "1 vidéo prête ✓" : "Ajouter une vidéo";
-    };
-    document.getElementById("post-file").onchange = (e) => {
-      const n = e.target.files.length;
-      document.getElementById("post-badge").innerText = n ? `${n} fichier(s) sélectionné(s) ✓` : "Ajouter des photos ou vidéos";
-    };
+    document.getElementById("vid-file").onchange = (e) => { document.getElementById("vid-badge").innerText = e.target.files.length ? "1 vidéo prête ✓" : "Ajouter une vidéo"; };
+    document.getElementById("post-file").onchange = (e) => { const n = e.target.files.length; document.getElementById("post-badge").innerText = n ? `${n} fichier(s) sélectionné(s) ✓` : "Ajouter des photos ou vidéos"; };
 
     setLoading(true, "Ouverture de ConnectPeople...");
     auth.onAuthStateChanged(async (user) => {
       if (user) {
         currentUser = user;
-        try {
-          const snap = await db.collection("profiles").doc(user.uid).get();
-          if (snap.exists) myProfile = snap.data();
-        } catch (e) {}
+        try { const snap = await db.collection("profiles").doc(user.uid).get(); if (snap.exists) myProfile = snap.data(); } catch (e) {}
         document.getElementById("auth-screen").classList.add("hidden");
         document.getElementById("app-screen").classList.remove("hidden");
         setLoading(false);
-        switchTab("messages");       
+
         const pingOnline = () => db.collection("profiles").doc(user.uid).update({ last_seen: Date.now() }).catch(() => {});
         pingOnline(); setInterval(pingOnline, 25000);
-                window.reqCount = 0; window.msgCount = 0;
+
+        window.reqCount = 0; window.msgCount = 0;
         window.updateBadges = () => {
           const seenReq = Number(localStorage.getItem("seen_req") || 0);
           const seenMsg = Number(localStorage.getItem("seen_msg") || 0);
           const unReq = Math.max(0, window.reqCount - seenReq);
           const unMsg = Math.max(0, window.msgCount - seenMsg);
-          const bReq = document.getElementById("badge-req");
-          bReq.innerText = unReq > 15 ? "15+" : unReq;
-          bReq.classList.toggle("hidden", unReq === 0);
-          const bMsg = document.getElementById("badge-msg");
-          bMsg.innerText = unMsg > 15 ? "15+" : unMsg;
-          bMsg.classList.toggle("hidden", unMsg === 0);
+          const bReq = document.getElementById("badge-req"); bReq.innerText = unReq > 15 ? "15+" : unReq; bReq.classList.toggle("hidden", unReq === 0);
+          const bMsg = document.getElementById("badge-msg"); bMsg.innerText = unMsg > 15 ? "15+" : unMsg; bMsg.classList.toggle("hidden", unMsg === 0);
         };
-        db.collection("friendships").where("receiver_id", "==", user.uid).where("status", "==", "pending").onSnapshot(s => {
-          window.reqCount = s.size; window.updateBadges();
-        });
-        db.collection("profiles").onSnapshot(s => {
-          window.msgCount = Math.max(0, s.size - 1); window.updateBadges();
-        });
+        db.collection("friendships").where("receiver_id", "==", user.uid).where("status", "==", "pending").onSnapshot(s => { window.reqCount = s.size; window.updateBadges(); });
+        db.collection("profiles").onSnapshot(s => { window.msgCount = Math.max(0, s.size - 1); window.updateBadges(); });
+
+        switchTab("messages");
       } else {
-        currentUser = null;
-        setLoading(false);
+        currentUser = null; setLoading(false);
         document.getElementById("app-screen").classList.add("hidden");
         document.getElementById("auth-screen").classList.remove("hidden");
       }
@@ -445,9 +424,9 @@
     document.getElementById("btn-close-album").onclick = () => { document.getElementById("album-viewer").classList.add("hidden"); document.getElementById("album-scroll").innerHTML = ""; };
 
     function switchTab(tab) {
-      if (tab === "messages" || tab === "chat") { localStorage.setItem("seen_msg", window.msgCount || 0); if (window.updateBadges) window.updateBadges(); }
-      if (tab === "requests") { localStorage.setItem("seen_req", window.reqCount || 0); if (window.updateBadges) window.updateBadges(); }  
       if (unsubChat) { unsubChat(); unsubChat = null; }
+      if (tab === "messages" || tab === "chat") { localStorage.setItem("seen_msg", window.msgCount || 0); if (window.updateBadges) window.updateBadges(); }
+      if (tab === "requests") { localStorage.setItem("seen_req", window.reqCount || 0); if (window.updateBadges) window.updateBadges(); }
       ["view-messages", "view-chat", "view-people", "view-videos", "view-requests", "view-profile", "view-settings"].forEach(id => document.getElementById(id).classList.add("hidden"));
       ["tab-messages", "tab-people", "tab-videos", "tab-requests", "tab-me"].forEach(id => document.getElementById(id).classList.remove("active"));
       if (tab === "messages") { document.getElementById("view-messages").classList.remove("hidden"); document.getElementById("tab-messages").classList.add("active"); loadChatList(); }
@@ -458,8 +437,7 @@
       else if (tab === "profile") { document.getElementById("view-profile").classList.remove("hidden"); }
       else if (tab === "settings") { document.getElementById("view-settings").classList.remove("hidden"); }
     }
-
-    async function loadStories() {
+          async function loadStories() {
       const bar = document.getElementById("stories-container");
       bar.innerHTML = `<div class="story-card" id="btn-add-story" style="background:linear-gradient(135deg,#1877f2,#42b72a); justify-content:center; align-items:center; text-align:center;"><div style="font-size:28px; background:#fff; color:#1877f2; width:38px; height:38px; border-radius:50%; line-height:38px; margin-bottom:6px; font-weight:bold;">+</div><span class="story-name">Créer une story</span></div>`;
       document.getElementById("btn-add-story").onclick = () => document.getElementById("story-file").click();
@@ -486,7 +464,7 @@
             const h = document.createElement("div"); h.className = "floating-heart"; h.innerText = "❤️";
             h.style.right = (20 + Math.random() * 50) + "px";
             document.getElementById("story-viewer").appendChild(h);
-                  setTimeout(() => h.remove(), 1300);
+            setTimeout(() => h.remove(), 1300);
             const nextH = (s.hearts || 0) + 1; s.hearts = nextH;
             document.getElementById("story-views-txt").innerText = `👁️ ${curViews.length} vue(s)  •  ❤️ ${nextH}`;
             await db.collection("stories").doc(storyId).update({ hearts: nextH });
@@ -507,14 +485,16 @@
       } catch (err) { alert("Erreur story : " + err.message); }
       e.target.value = "";
     };
-          async function loadPeople() {
+
+    async function loadPeople() {
       const q = document.getElementById("search-box").value.toLowerCase();
       const box = document.getElementById("people-container");
       try {
-                const cutoff48 = Date.now() - 172800000;
+        const cutoff48 = Date.now() - 172800000;
         const recentSnap = await db.collection("posts").where("created_at", ">", cutoff48).get();
         const newPostsByUser = {};
         recentSnap.forEach(d => { const u = d.data().user_id; newPostsByUser[u] = (newPostsByUser[u] || 0) + 1; });
+
         const pSnap = await db.collection("profiles").get(), fSnap = await db.collection("friendships").get(), rels = new Array();
         fSnap.forEach(d => rels.push({ id: d.id, ...d.data() }));
         box.innerHTML = "";
@@ -531,7 +511,7 @@
             else btn = `<button class="btn btn-sm acc-btn">Accepter</button>`;
           }
           const card = document.createElement("div"); card.className = "card pad";
-        ${avHtml(p, p.locked && !isFriend, false, newPostsByUser[p.id] || 0)}
+          card.innerHTML = `<div style="display:flex; align-items:center; justify-content:space-between;"><div class="p-click" style="display:flex; align-items:center; flex:1;">${avHtml(p, p.locked && !isFriend, false, newPostsByUser[p.id] || 0)}<div><strong style="font-size:15px;">${p.full_name} ${p.locked ? '🔒' : ''}</strong><p style="font-size:12px; color:var(--muted);">${p.bio || ''}</p></div></div><div style="display:flex; gap:6px; align-items:center;">${btn}<button class="btn-gray c-btn">💬</button></div></div>`;
           card.querySelector(".p-click").onclick = () => openProfile(p.id);
           card.querySelector(".c-btn").onclick = () => openChat(p.id, p.full_name);
           if (card.querySelector(".add-btn")) card.querySelector(".add-btn").onclick = async () => { await db.collection("friendships").add({ sender_id: currentUser.uid, receiver_id: p.id, status: "pending" }); loadPeople(); };
@@ -558,7 +538,7 @@
       } finally { setLoading(false); }
     }
 
-    function openAlbum(urls, authorName) {
+          function openAlbum(urls, authorName) {
       document.getElementById("album-title").innerText = `Photos de ${authorName} (${urls.length})`;
       const scroll = document.getElementById("album-scroll");
       scroll.innerHTML = urls.map(u => `<img src="${u}">`).join("");
@@ -572,7 +552,8 @@
 
       let mediaHtml = "";
       if (urls.length === 1) {
-        mediaHtml = p.kind === "video" ? `<video class="post-media" src="${urls.item ? urls.item(0) : urls[0]}" controls playsinline></video>` : `<img class="post-media album-open" src="${urls[0]}">`;
+        const u0 = urls.item ? urls.item(0) : urls[0];
+        mediaHtml = p.kind === "video" ? `<video class="post-media" src="${u0}" controls playsinline></video>` : `<img class="post-media album-open" src="${u0}">`;
       } else if (urls.length > 1) {
         const shown = urls.slice(0, 4);
         const extra = urls.length > 4 ? `<div class="more-badge">+${urls.length - 4}</div>` : "";
@@ -588,7 +569,8 @@
       card.querySelector(".share-btn").onclick = () => { const t = `Publication de ${author.full_name} sur ConnectPeople : ${window.location.href}`; if (navigator.share) navigator.share({ title: "ConnectPeople", text: t }); else { navigator.clipboard.writeText(t); alert("Lien copié !"); } };
       container.appendChild(card);
     }
-          async function openProfile(userId) {
+
+    async function openProfile(userId) {
       switchTab("profile"); setLoading(true);
       try {
         const isMe = userId === currentUser.uid;
@@ -608,15 +590,16 @@
           document.getElementById("prof-chat-btn").onclick = () => openChat(userId, profile.full_name);
           document.getElementById("prof-follow-btn").onclick = async () => { const nextF = isFollowing ? followers.filter(id => id !== currentUser.uid) : [...followers, currentUser.uid]; await db.collection("profiles").doc(userId).update({ followers: nextF }); openProfile(userId); };
         } else document.getElementById("prof-edit-btn").onclick = () => openSettings();
+
         const postsBox = document.getElementById("profile-posts-container"); postsBox.innerHTML = "";
         if (lockedView) return;
         all.sort((a, b) => b.created_at - a.created_at);
         const vis = all.filter(p => isMe || p.privacy === "public" || (p.privacy === "friends" && isFriend));
-                if (!vis.length) { postsBox.innerHTML = `<p style="color:var(--muted); text-align:center; padding:15px;">Aucune publication visible.</p>`; return; }
+        if (!vis.length) { postsBox.innerHTML = `<p style="color:var(--muted); text-align:center; padding:15px;">Aucune publication visible.</p>`; return; }
+
         const cutoff48 = Date.now() - 172800000;
         const recentPosts = vis.filter(p => p.created_at > cutoff48);
         const olderPosts = vis.filter(p => p.created_at <= cutoff48);
-
         if (recentPosts.length) {
           postsBox.innerHTML += `<div class="sec-title">🆕 Nouvelles publications <span style="background:#e41e3f;color:#fff;padding:1px 7px;border-radius:10px;font-size:11px;">${recentPosts.length}</span></div>`;
           recentPosts.forEach(p => renderFbPost(p.id, p, profile, postsBox, () => openProfile(userId)));
@@ -625,16 +608,15 @@
           postsBox.innerHTML += `<div class="sec-title">🗂️ Anciennes publications (${olderPosts.length})</div>`;
           olderPosts.forEach(p => renderFbPost(p.id, p, profile, postsBox, () => openProfile(userId)));
         }
-        
       } finally { setLoading(false); }
     }
 
     async function openSettings() { switchTab("settings"); const snap = await db.collection("profiles").doc(currentUser.uid).get(), d = snap.data() || {}; document.getElementById("set-name").value = d.full_name || ""; document.getElementById("set-bio").value = d.bio || ""; }
     document.getElementById("btn-save-info").onclick = async () => { const name = document.getElementById("set-name").value.trim(), bio = document.getElementById("set-bio").value.trim(); if (!name) return alert("Nom requis."); setLoading(true); await db.collection("profiles").doc(currentUser.uid).update({ full_name: name, bio }); myProfile.full_name = name; myProfile.bio = bio; setLoading(false); alert("Enregistré !"); };
-    document.getElementById("btn-avatar").onclick = async () => { const f = document.getElementById("avatar-file").files.item(0); if (!f) return alert("Appuyez d'abord sur + pour choisir une photo."); const res = await uploadMedia(f, "image"); await db.collection("profiles").doc(currentUser.uid).update({ avatar_url: res.url }); myProfile.avatar_url = res.url; openProfile(currentUser.uid); };
-    document.getElementById("btn-cover").onclick = async () => { const f = document.getElementById("cover-file").files.item(0); if (!f) return alert("Appuyez d'abord sur + pour choisir une couverture."); const res = await uploadMedia(f, "image"); await db.collection("profiles").doc(currentUser.uid).update({ cover_url: res.url }); openProfile(currentUser.uid); };
+    document.getElementById("btn-avatar").onclick = async () => { const f = document.getElementById("avatar-file").files.item(0); if (!f) return alert("Appuyez sur + pour choisir une photo."); const res = await uploadMedia(f, "image"); await db.collection("profiles").doc(currentUser.uid).update({ avatar_url: res.url }); myProfile.avatar_url = res.url; openProfile(currentUser.uid); };
+    document.getElementById("btn-cover").onclick = async () => { const f = document.getElementById("cover-file").files.item(0); if (!f) return alert("Appuyez sur + pour choisir une couverture."); const res = await uploadMedia(f, "image"); await db.collection("profiles").doc(currentUser.uid).update({ cover_url: res.url }); openProfile(currentUser.uid); };
     document.getElementById("btn-lock-toggle").onclick = async () => { const snap = await db.collection("profiles").doc(currentUser.uid).get(), next = !(snap.data().locked); await db.collection("profiles").doc(currentUser.uid).update({ locked: next }); alert(next ? "Profil verrouillé 🔒" : "Profil public 🌍"); };
-    document.getElementById("btn-change-pass").onclick = async () => { const np = document.getElementById("set-new-pass").value; if (np.length < 6) return alert("6 caractères min."); setLoading(true); try { await currentUser.updatePassword(np); document.getElementById("set-new-pass").value = ""; alert("Mot de passe modifié !"); } catch (e) { alert("Reconnectez-vous d'abord : " + e.message); } finally { setLoading(false); } };
+          document.getElementById("btn-change-pass").onclick = async () => { const np = document.getElementById("set-new-pass").value; if (np.length < 6) return alert("6 caractères min."); setLoading(true); try { await currentUser.updatePassword(np); document.getElementById("set-new-pass").value = ""; alert("Mot de passe modifié !"); } catch (e) { alert("Reconnectez-vous d'abord : " + e.message); } finally { setLoading(false); } };
 
     document.getElementById("btn-upload").onclick = async () => {
       const files = document.getElementById("post-file").files, caption = document.getElementById("post-caption").value.trim(), privacy = document.getElementById("post-privacy").value;
@@ -642,7 +624,8 @@
       try {
         const media_urls = new Array(); let kind = "text";
         for (let i = 0; i < files.length; i++) { const res = await uploadMedia(files.item(i), "auto"); media_urls.push(res.url); kind = res.kind; }
-        await db.collection("posts").add({ user_id: currentUser.uid, media_urls, media_url: media_urls.item ? media_urls.item(0) : (media_urls[0] || ""), kind, caption, privacy, likes: new Array(), comments: new Array(), created_at: Date.now() });
+        const firstUrl = media_urls.length ? media_urls.at(0) : "";
+        await db.collection("posts").add({ user_id: currentUser.uid, media_urls, media_url: firstUrl, kind, caption, privacy, likes: new Array(), comments: new Array(), created_at: Date.now() });
         document.getElementById("post-caption").value = ""; document.getElementById("post-file").value = ""; document.getElementById("post-badge").innerText = "Ajouter des photos ou vidéos";
         openProfile(currentUser.uid);
       } catch (e) { alert("Erreur : " + e.message); }
@@ -656,68 +639,26 @@
 
     async function loadVideos() { const box = document.getElementById("videos-container"); setLoading(true); try { const pSnap = await db.collection("profiles").get(), usersMap = {}; pSnap.forEach(d => usersMap[d.id] = d.data()); const snap = await db.collection("posts").where("kind", "==", "video").get(), vids = new Array(); snap.forEach(d => vids.push({ id: d.id, ...d.data() })); vids.sort((a, b) => b.created_at - a.created_at); box.innerHTML = vids.length ? "" : "<p style='color:var(--muted); text-align:center;'>Aucune vidéo publiée.</p>"; vids.forEach(v => { if (v.privacy === "public" || v.user_id === currentUser.uid) renderFbPost(v.id, v, usersMap[v.user_id] || { full_name: "Membre" }, box, loadVideos); }); } finally { setLoading(false); } }
     async function loadChatList() { const box = document.getElementById("chats-list"); setLoading(true); try { const pSnap = await db.collection("profiles").get(); box.innerHTML = ""; pSnap.forEach(d => { if (d.id === currentUser.uid) return; const u = d.data(), card = document.createElement("div"); card.className = "card pad"; card.innerHTML = `<div style="display:flex; align-items:center; justify-content:space-between;"><div style="display:flex; align-items:center;">${avHtml(u, u.locked)}<div><strong>${u.full_name}</strong><p style="font-size:12px; color:var(--muted);">Appuyez pour discuter</p></div></div><span style="font-size:18px;">💬</span></div>`; card.onclick = () => openChat(d.id, u.full_name); box.appendChild(card); }); if (!box.innerHTML) box.innerHTML = "<p style='color:var(--muted); text-align:center; padding:20px;'>Aucune autre personne inscrite.</p>"; } finally { setLoading(false); } }
-     let chatPeerData = {}, isEphemeral = false, mediaRecorder = null, audioChunks = [];
 
-    document.getElementById("msg-input").oninput = (e) => {
-      document.getElementById("btn-send").innerText = e.target.value.trim() ? "➤" : "👍";
-    };
-
+    document.getElementById("msg-input").oninput = (e) => { document.getElementById("btn-send").innerText = e.target.value.trim() ? "➤" : "👍"; };
     document.getElementById("btn-chat-gear").onclick = () => document.getElementById("chat-settings-panel").classList.toggle("hidden");
     document.getElementById("btn-chat-view-prof").onclick = () => { document.getElementById("chat-settings-panel").classList.add("hidden"); openProfile(activeChatId); };
-    document.getElementById("chk-ephemeral").onchange = (e) => {
-      isEphemeral = e.target.checked;
-      sendChatPayload({ content: isEphemeral ? "⏱️ Vous avez activé les messages éphémères (24h)." : "⏱️ Vous avez désactivé les messages éphémères." });
-    };
-
+    document.getElementById("chk-ephemeral").onchange = (e) => { isEphemeral = e.target.checked; sendChatPayload({ content: isEphemeral ? "⏱️ Messages éphémères activés (24h)." : "⏱️ Messages éphémères désactivés." }); };
     document.getElementById("btn-call-audio").onclick = () => sendChatPayload({ content: "📞 Appel vocal démarré..." });
     document.getElementById("btn-call-video").onclick = () => sendChatPayload({ content: "📹 Appel vidéo démarré..." });
-
-    document.getElementById("chat-img-file").onchange = async (e) => {
-      const f = e.target.files.item(0);
-      if (!f) return;
-      const res = await uploadMedia(f, "image");
-      await sendChatPayload({ gif: res.url });
-      e.target.value = "";
-    };
+    document.getElementById("chat-img-file").onchange = async (e) => { const f = e.target.files.item(0); if (!f) return; const res = await uploadMedia(f, "image"); await sendChatPayload({ gif: res.url }); e.target.value = ""; };
 
     document.getElementById("btn-rec-audio").onclick = async () => {
-      if (mediaRecorder && mediaRecorder.state === "recording") {
-        mediaRecorder.stop();
-        document.getElementById("btn-rec-audio").innerText = "🎙️";
-        return;
-      }
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        mediaRecorder = new MediaRecorder(stream);
-        audioChunks = [];
-        mediaRecorder.ondataavailable = ev => audioChunks.push(ev.data);
-        mediaRecorder.onstop = async () => {
-          const blob = new Blob(audioChunks, { type: "audio/webm" });
-          const res = await uploadMedia(blob, "video");
-          await sendChatPayload({ audio: res.url });
-          stream.getTracks().forEach(t => t.stop());
-        };
-        mediaRecorder.start();
-        document.getElementById("btn-rec-audio").innerText = "⏹️";
-      } catch (err) { alert("Autorisez le micro pour envoyer un message vocal."); }
+      if (mediaRecorder && mediaRecorder.state === "recording") { mediaRecorder.stop(); document.getElementById("btn-rec-audio").innerText = "🎙️"; return; }
+      try { const stream = await navigator.mediaDevices.getUserMedia({ audio: true }); mediaRecorder = new MediaRecorder(stream); audioChunks = new Array(); mediaRecorder.ondataavailable = ev => audioChunks.push(ev.data); mediaRecorder.onstop = async () => { const blob = new Blob(audioChunks, { type: "audio/webm" }); const res = await uploadMedia(blob, "video"); await sendChatPayload({ audio: res.url }); stream.getTracks().forEach(t => t.stop()); }; mediaRecorder.start(); document.getElementById("btn-rec-audio").innerText = "⏹️"; } catch (err) { alert("Autorisez le micro pour envoyer un vocal."); }
     };
 
-    async function sendChatPayload(extra) {
-      if (!activeChatId) return;
-      const roomId = [currentUser.uid, activeChatId].sort().join("_");
-      const data = { sender_id: currentUser.uid, created_at: Date.now(), ...extra };
-      if (isEphemeral) data.expires_at = Date.now() + 86400000;
-      await db.collection("chats").doc(roomId).collection("messages").add(data);
-    }
+    async function sendChatPayload(extra) { if (!activeChatId) return; const roomId = [currentUser.uid, activeChatId].sort().join("_"); const data = { sender_id: currentUser.uid, created_at: Date.now(), ...extra }; if (isEphemeral) data.expires_at = Date.now() + 86400000; await db.collection("chats").doc(roomId).collection("messages").add(data); }
 
     async function openChat(userId, name) {
-      switchTab("chat"); activeChatId = userId;
-      document.getElementById("chat-title").innerText = name;
-      document.getElementById("picker-area").classList.add("hidden");
-      document.getElementById("chat-settings-panel").classList.add("hidden");
-      document.getElementById("btn-send").innerText = "👍";
-
-            db.collection("profiles").doc(userId).onSnapshot(pSnap => {
+      switchTab("chat"); activeChatId = userId; document.getElementById("chat-title").innerText = name;
+      document.getElementById("picker-area").classList.add("hidden"); document.getElementById("chat-settings-panel").classList.add("hidden"); document.getElementById("btn-send").innerText = "👍";
+      db.collection("profiles").doc(userId).onSnapshot(pSnap => {
         chatPeerData = pSnap.exists ? pSnap.data() : { full_name: name };
         const isOnline = chatPeerData.last_seen && (Date.now() - chatPeerData.last_seen < 60000);
         document.getElementById("chat-status").innerHTML = isOnline ? `<span class="online-dot"></span><span style="color:#1877f2; font-weight:600;">En ligne</span>` : `<span style="color:#b0b3b8;">Hors ligne</span>`;
@@ -725,57 +666,18 @@
       });
       const roomId = [currentUser.uid, userId].sort().join("_");
       unsubChat = db.collection("chats").doc(roomId).collection("messages").orderBy("created_at", "asc").onSnapshot((snap) => {
-        const box = document.getElementById("chat-box");
-        const firstName = name.split(" ")[0];
-        box.innerHTML = `
-          <div class="chat-welcome">
-            ${avHtml(chatPeerData, false, true).replace("pfp-wrap", "pfp-wrap\" style=\"width:82px;height:82px;margin:0 auto;\"")}
-            <h3>${name}</h3>
-            <button class="btn-gray" style="background:#3a3b3c; color:#fff; border-radius:18px; margin-bottom:12px;" onclick="openProfile('${userId}')">Voir le profil</button>
-            <p style="line-height:1.4; max-width:290px; margin:0 auto 10px;">Les messages sont sécurisés. Seules les personnes participant à cette discussion peuvent les lire.</p>
-            <div class="quick-pills">
-              <button class="pill-btn" onclick="sendChatPayload({content:'Bonjour 👋'})">Bonjour 👋</button>
-              <button class="pill-btn" onclick="sendChatPayload({content:'Coucou ${firstName} !'})">Coucou ${firstName} !</button>
-              <button class="pill-btn" onclick="sendChatPayload({content:'Bonjour ${firstName} !'})">Bonjour ${firstName} !</button>
-            </div>
-          </div>`;
-
-        snap.forEach(d => {
-          const m = d.data();
-          if (m.expires_at && m.expires_at < Date.now()) return;
-          let body = m.content || "";
-          if (m.gif) body = `<img class="gif-msg" src="${m.gif}">`;
-          if (m.audio) body = `<audio src="${m.audio}" controls style="max-width:200px; height:36px;"></audio>`;
-          box.innerHTML += `<div class="msg ${m.sender_id === currentUser.uid ? "sent" : "received"}">${body}</div>`;
-        });
+        const box = document.getElementById("chat-box"), firstName = name.split(" ").at(0);
+        box.innerHTML = `<div class="chat-welcome">${avHtml(chatPeerData, false, true).replace("pfp-wrap", "pfp-wrap\" style=\"width:82px;height:82px;margin:0 auto;\"")}<h3>${name}</h3><button class="btn-gray" style="background:#3a3b3c; color:#fff; border-radius:18px; margin-bottom:12px;" onclick="openProfile('${userId}')">Voir le profil</button><p style="line-height:1.4; max-width:290px; margin:0 auto 10px;">Les messages sont sécurisés. Seules les personnes participant à cette discussion peuvent les lire.</p><div class="quick-pills"><button class="pill-btn" onclick="sendChatPayload({content:'Bonjour 👋'})">Bonjour 👋</button><button class="pill-btn" onclick="sendChatPayload({content:'Coucou ${firstName} !'})">Coucou ${firstName} !</button><button class="pill-btn" onclick="sendChatPayload({content:'Bonjour ${firstName} !'})">Bonjour ${firstName} !</button></div></div>`;
+        snap.forEach(d => { const m = d.data(); if (m.expires_at && m.expires_at < Date.now()) return; let body = m.content || ""; if (m.gif) body = `<img class="gif-msg" src="${m.gif}">`; if (m.audio) body = `<audio src="${m.audio}" controls style="max-width:200px; height:36px;"></audio>`; box.innerHTML += `<div class="msg ${m.sender_id === currentUser.uid ? "sent" : "received"}">${body}</div>`; });
         box.scrollTop = box.scrollHeight;
       });
     }
 
-    document.getElementById("btn-toggle-emoji").onclick = () => {
-      const area = document.getElementById("picker-area"); area.classList.toggle("hidden");
-      area.innerHTML = `<div class="emoji-grid">${EMOJIS.map(e => `<span onclick="document.getElementById('msg-input').value+='${e}'; document.getElementById('btn-send').innerText='➤';">${e}</span>`).join("")}</div>`;
-    };
-
-    document.getElementById("btn-toggle-gif").onclick = () => {
-      const area = document.getElementById("picker-area"); area.classList.toggle("hidden");
-      const list = ["10002494", "3o7aD2d7hy9ktXNDP2", "l0MYt5jPR6QX5pnqM", "26u4cqiYI30juCOGY", "xT9IgG50Fb7Mi0prBC", "l3q2K5jinAlChoCLS"];
-      area.innerHTML = `<div class="gif-grid">${list.map(id => { const u = "https://media." + "giphy" + ".com/media/" + id + "/200.gif"; return `<img src="${u}" onclick="sendGif('${u}')">`; }).join("")}</div>`;
-    };
-
-    window.sendGif = async (gifUrl) => {
-      document.getElementById("picker-area").classList.add("hidden");
-      await sendChatPayload({ gif: gifUrl });
-    };
-
-    document.getElementById("btn-send").onclick = async () => {
-      const input = document.getElementById("msg-input"), content = input.value.trim();
-      input.value = "";
-      document.getElementById("btn-send").innerText = "👍";
-      await sendChatPayload({ content: content || "👍" });
-    };
-
+    document.getElementById("btn-toggle-emoji").onclick = () => { const area = document.getElementById("picker-area"); area.classList.toggle("hidden"); area.innerHTML = `<div class="emoji-grid">${EMOJIS.map(e => `<span onclick="document.getElementById('msg-input').value+='${e}'; document.getElementById('btn-send').innerText='➤';">${e}</span>`).join("")}</div>`; };
+    document.getElementById("btn-toggle-gif").onclick = () => { const area = document.getElementById("picker-area"); area.classList.toggle("hidden"); const list = ["10002494", "3o7aD2d7hy9ktXNDP2", "l0MYt5jPR6QX5pnqM", "26u4cqiYI30juCOGY", "xT9IgG50Fb7Mi0prBC", "l3q2K5jinAlChoCLS"]; area.innerHTML = `<div class="gif-grid">${list.map(id => { const u = "https://media." + "giphy" + ".com/media/" + id + "/200.gif"; return `<img src="${u}" onclick="sendGif('${u}')">`; }).join("")}</div>`; };
+    window.sendGif = async (gifUrl) => { document.getElementById("picker-area").classList.add("hidden"); await sendChatPayload({ gif: gifUrl }); };
+          document.getElementById("btn-send").onclick = async () => { const input = document.getElementById("msg-input"), content = input.value.trim(); input.value = ""; document.getElementById("btn-send").innerText = "👍"; await sendChatPayload({ content: content || "👍" }); };
     if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js'); }
-  </script> 
+  </script>
 </body>
 </html>
