@@ -117,6 +117,11 @@
     .online-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #1877f2; margin-right: 4px; box-shadow: 0 0 6px #1877f2; }
     .nav-btn { position: relative; }
     .red-badge { position: absolute; top: 2px; right: 18%; background: #e41e3f; color: #fff; font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 10px; border: 2px solid #fff; }
+      /* Badge nouvelles publications sur photo de profil & sections 48h */
+    .av-wrap { position: relative; display: inline-flex; margin-right: 12px; flex-shrink: 0; }
+    .av-wrap .mini-av { margin-right: 0; }
+    .av-badge { position: absolute; top: -3px; right: -3px; background: #e41e3f; color: #fff; font-size: 10px; font-weight: 800; padding: 2px 5px; border-radius: 10px; border: 2px solid #fff; z-index: 5; }
+    .sec-title { font-size: 14px; font-weight: 700; color: var(--muted); margin: 14px 2px 8px; display: flex; align-items: center; gap: 6px; }
   </style>
 </head>
 <body>
@@ -334,13 +339,16 @@
       el.classList.toggle("hidden", !show);
     }
 
-    function avHtml(p, isLocked = false, big = false) {
+        function avHtml(p, isLocked = false, big = false, newCount = 0) {
       const cls = big ? "pfp-wrap" : "mini-av";
-      if (isLocked) return `<div class="${cls}">🔒</div>`;
-      if (p && p.avatar_url) return `<div class="${cls}"><img src="${p.avatar_url}"></div>`;
-      const letter = (p && p.full_name) ? p.full_name.charAt(0).toUpperCase() : "U";
-      return `<div class="${cls}">${letter}</div>`;
-    }
+      const badge = (!big && newCount > 0) ? `<span class="av-badge">${newCount > 9 ? '9+' : newCount}</span>` : "";
+      let inner = "";
+      if (isLocked) inner = `<div class="${cls}">🔒</div>`;
+      else if (p && p.avatar_url) inner = `<div class="${cls}"><img src="${p.avatar_url}"></div>`;
+      else inner = `<div class="${cls}">${(p && p.full_name) ? p.full_name.charAt(0).toUpperCase() : "U"}</div>`;
+      return big ? inner : `<div class="av-wrap">${inner}${badge}</div>`;
+        }
+      
 
     async function uploadMedia(file, type = "auto") {
       setLoading(true, "Envoi en cours...");
@@ -380,16 +388,24 @@
         switchTab("messages");       
         const pingOnline = () => db.collection("profiles").doc(user.uid).update({ last_seen: Date.now() }).catch(() => {});
         pingOnline(); setInterval(pingOnline, 25000);
+                window.reqCount = 0; window.msgCount = 0;
+        window.updateBadges = () => {
+          const seenReq = Number(localStorage.getItem("seen_req") || 0);
+          const seenMsg = Number(localStorage.getItem("seen_msg") || 0);
+          const unReq = Math.max(0, window.reqCount - seenReq);
+          const unMsg = Math.max(0, window.msgCount - seenMsg);
+          const bReq = document.getElementById("badge-req");
+          bReq.innerText = unReq > 15 ? "15+" : unReq;
+          bReq.classList.toggle("hidden", unReq === 0);
+          const bMsg = document.getElementById("badge-msg");
+          bMsg.innerText = unMsg > 15 ? "15+" : unMsg;
+          bMsg.classList.toggle("hidden", unMsg === 0);
+        };
         db.collection("friendships").where("receiver_id", "==", user.uid).where("status", "==", "pending").onSnapshot(s => {
-          const b = document.getElementById("badge-req");
-          b.innerText = s.size > 15 ? "15+" : s.size;
-          b.classList.toggle("hidden", s.empty);
+          window.reqCount = s.size; window.updateBadges();
         });
         db.collection("profiles").onSnapshot(s => {
-          const b = document.getElementById("badge-msg");
-          const others = Math.max(0, s.size - 1);
-          b.innerText = others > 15 ? "15+" : others;
-          b.classList.toggle("hidden", others === 0);
+          window.msgCount = Math.max(0, s.size - 1); window.updateBadges();
         });
       } else {
         currentUser = null;
@@ -429,6 +445,8 @@
     document.getElementById("btn-close-album").onclick = () => { document.getElementById("album-viewer").classList.add("hidden"); document.getElementById("album-scroll").innerHTML = ""; };
 
     function switchTab(tab) {
+      if (tab === "messages" || tab === "chat") { localStorage.setItem("seen_msg", window.msgCount || 0); if (window.updateBadges) window.updateBadges(); }
+      if (tab === "requests") { localStorage.setItem("seen_req", window.reqCount || 0); if (window.updateBadges) window.updateBadges(); }  
       if (unsubChat) { unsubChat(); unsubChat = null; }
       ["view-messages", "view-chat", "view-people", "view-videos", "view-requests", "view-profile", "view-settings"].forEach(id => document.getElementById(id).classList.add("hidden"));
       ["tab-messages", "tab-people", "tab-videos", "tab-requests", "tab-me"].forEach(id => document.getElementById(id).classList.remove("active"));
@@ -493,6 +511,10 @@
       const q = document.getElementById("search-box").value.toLowerCase();
       const box = document.getElementById("people-container");
       try {
+                const cutoff48 = Date.now() - 172800000;
+        const recentSnap = await db.collection("posts").where("created_at", ">", cutoff48).get();
+        const newPostsByUser = {};
+        recentSnap.forEach(d => { const u = d.data().user_id; newPostsByUser[u] = (newPostsByUser[u] || 0) + 1; });
         const pSnap = await db.collection("profiles").get(), fSnap = await db.collection("friendships").get(), rels = new Array();
         fSnap.forEach(d => rels.push({ id: d.id, ...d.data() }));
         box.innerHTML = "";
@@ -509,7 +531,7 @@
             else btn = `<button class="btn btn-sm acc-btn">Accepter</button>`;
           }
           const card = document.createElement("div"); card.className = "card pad";
-          card.innerHTML = `<div style="display:flex; align-items:center; justify-content:space-between;"><div class="p-click" style="display:flex; align-items:center; flex:1;">${avHtml(p, p.locked && !isFriend)}<div><strong style="font-size:15px;">${p.full_name} ${p.locked ? '🔒' : ''}</strong><p style="font-size:12px; color:var(--muted);">${p.bio || ''}</p></div></div><div style="display:flex; gap:6px; align-items:center;">${btn}<button class="btn-gray c-btn">💬</button></div></div>`;
+        ${avHtml(p, p.locked && !isFriend, false, newPostsByUser[p.id] || 0)}
           card.querySelector(".p-click").onclick = () => openProfile(p.id);
           card.querySelector(".c-btn").onclick = () => openChat(p.id, p.full_name);
           if (card.querySelector(".add-btn")) card.querySelector(".add-btn").onclick = async () => { await db.collection("friendships").add({ sender_id: currentUser.uid, receiver_id: p.id, status: "pending" }); loadPeople(); };
@@ -590,8 +612,20 @@
         if (lockedView) return;
         all.sort((a, b) => b.created_at - a.created_at);
         const vis = all.filter(p => isMe || p.privacy === "public" || (p.privacy === "friends" && isFriend));
-        if (!vis.length) { postsBox.innerHTML = `<p style="color:var(--muted); text-align:center; padding:15px;">Aucune publication visible.</p>`; return; }
-        vis.forEach(p => renderFbPost(p.id, p, profile, postsBox, () => openProfile(userId)));
+                if (!vis.length) { postsBox.innerHTML = `<p style="color:var(--muted); text-align:center; padding:15px;">Aucune publication visible.</p>`; return; }
+        const cutoff48 = Date.now() - 172800000;
+        const recentPosts = vis.filter(p => p.created_at > cutoff48);
+        const olderPosts = vis.filter(p => p.created_at <= cutoff48);
+
+        if (recentPosts.length) {
+          postsBox.innerHTML += `<div class="sec-title">🆕 Nouvelles publications <span style="background:#e41e3f;color:#fff;padding:1px 7px;border-radius:10px;font-size:11px;">${recentPosts.length}</span></div>`;
+          recentPosts.forEach(p => renderFbPost(p.id, p, profile, postsBox, () => openProfile(userId)));
+        }
+        if (olderPosts.length) {
+          postsBox.innerHTML += `<div class="sec-title">🗂️ Anciennes publications (${olderPosts.length})</div>`;
+          olderPosts.forEach(p => renderFbPost(p.id, p, profile, postsBox, () => openProfile(userId)));
+        }
+        
       } finally { setLoading(false); }
     }
 
