@@ -111,6 +111,12 @@
     .msg-bottom-bar input { background: #3a3b3c; border: none; color: #fff; border-radius: 20px; padding: 9px 14px; margin: 0; flex: 1; }
     .chat-ico { background: none; border: none; color: #0084ff; font-size: 20px; padding: 2px 4px; }
     #chat-settings-panel { background: #242526; padding: 12px; border-bottom: 1px solid #3a3b3c; font-size: 13px; color: #e4e6eb; }  
+     /* Chat Plein Écran & Badges Rouges Facebook */
+    #view-chat { position: fixed; inset: 0; z-index: 100; background: #18191a; border-radius: 0; margin: 0; display: flex; flex-direction: column; }
+    #view-chat .messages { flex: 1; height: auto; }
+    .online-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #1877f2; margin-right: 4px; box-shadow: 0 0 6px #1877f2; }
+    .nav-btn { position: relative; }
+    .red-badge { position: absolute; top: 2px; right: 18%; background: #e41e3f; color: #fff; font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 10px; border: 2px solid #fff; }
   </style>
 </head>
 <body>
@@ -296,13 +302,13 @@
       </div>
     </div>
 
-    <nav class="bottom-nav">
-      <button class="nav-btn active" id="tab-messages"><span class="i">💬</span><span>Messages</span></button>
+        <nav class="bottom-nav">
+      <button class="nav-btn active" id="tab-messages"><span class="i">💬</span><span class="red-badge hidden" id="badge-msg">0</span><span>Messages</span></button>
       <button class="nav-btn" id="tab-people"><span class="i">👥</span><span>Personnes</span></button>
       <button class="nav-btn" id="tab-videos"><span class="i">🎬</span><span>Vidéos</span></button>
-      <button class="nav-btn" id="tab-requests"><span class="i">🔔</span><span>Demandes</span></button>
+      <button class="nav-btn" id="tab-requests"><span class="i">🔔</span><span class="red-badge hidden" id="badge-req">0</span><span>Demandes</span></button>
       <button class="nav-btn" id="tab-me"><span class="i">👤</span><span>Profil</span></button>
-    </nav>
+        </nav>
   </div>
     <script>
     const firebaseConfig = {
@@ -371,7 +377,20 @@
         document.getElementById("auth-screen").classList.add("hidden");
         document.getElementById("app-screen").classList.remove("hidden");
         setLoading(false);
-        switchTab("messages");
+        switchTab("messages");       
+        const pingOnline = () => db.collection("profiles").doc(user.uid).update({ last_seen: Date.now() }).catch(() => {});
+        pingOnline(); setInterval(pingOnline, 25000);
+        db.collection("friendships").where("receiver_id", "==", user.uid).where("status", "==", "pending").onSnapshot(s => {
+          const b = document.getElementById("badge-req");
+          b.innerText = s.size > 15 ? "15+" : s.size;
+          b.classList.toggle("hidden", s.empty);
+        });
+        db.collection("profiles").onSnapshot(s => {
+          const b = document.getElementById("badge-msg");
+          const others = Math.max(0, s.size - 1);
+          b.innerText = others > 15 ? "15+" : others;
+          b.classList.toggle("hidden", others === 0);
+        });
       } else {
         currentUser = null;
         setLoading(false);
@@ -664,10 +683,12 @@
       document.getElementById("chat-settings-panel").classList.add("hidden");
       document.getElementById("btn-send").innerText = "👍";
 
-      const pSnap = await db.collection("profiles").doc(userId).get();
-      chatPeerData = pSnap.exists ? pSnap.data() : { full_name: name };
-      document.getElementById("chat-top-av").innerHTML = avHtml(chatPeerData, false, false).replace("mini-av", "mini-av\" style=\"width:36px;height:36px;margin:0;\"");
-
+            db.collection("profiles").doc(userId).onSnapshot(pSnap => {
+        chatPeerData = pSnap.exists ? pSnap.data() : { full_name: name };
+        const isOnline = chatPeerData.last_seen && (Date.now() - chatPeerData.last_seen < 60000);
+        document.getElementById("chat-status").innerHTML = isOnline ? `<span class="online-dot"></span><span style="color:#1877f2; font-weight:600;">En ligne</span>` : `<span style="color:#b0b3b8;">Hors ligne</span>`;
+        document.getElementById("chat-top-av").innerHTML = avHtml(chatPeerData, false, false).replace("mini-av", "mini-av\" style=\"width:36px;height:36px;margin:0;\"");
+      });
       const roomId = [currentUser.uid, userId].sort().join("_");
       unsubChat = db.collection("chats").doc(roomId).collection("messages").orderBy("created_at", "asc").onSnapshot((snap) => {
         const box = document.getElementById("chat-box");
