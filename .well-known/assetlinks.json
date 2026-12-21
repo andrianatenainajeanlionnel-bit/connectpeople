@@ -1,0 +1,1 @@
+[{      "relation": ["delegate_permission/common.handle_all_urls"],      "target": {        "namespace": "android_app",        "package_name": "app.vercel.connectpeople_dt6p.twa",        "sha256_cert_fingerprints": ["01:C5:8B:A9:36:17:5C:55:D4:2A:CE:85:D4:0F:AD:A4:90:37:25:A7:50:48:D1:8C:2E:67:3F:FE:3B:E4:5A:F8"]      }    }]
