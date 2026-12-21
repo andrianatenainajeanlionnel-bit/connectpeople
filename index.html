@@ -18,11 +18,12 @@
 
     @keyframes heartbeat { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.28); } 30% { transform: scale(1); } 45% { transform: scale(1.22); } 70% { transform: scale(1); } }
     @keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.38); } 100% { transform: scale(1); } }
+    @keyframes floatHeart { 0% { opacity: 1; transform: translateY(0) scale(0.8); } 100% { opacity: 0; transform: translateY(-220px) scale(1.6); } }
     @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
     .anim { animation: fadeUp 0.22s ease; }
     .like-pop { animation: pop 0.35s ease; color: #e41e3f !important; }
 
-    #loader-overlay { position: fixed; inset: 0; background: rgba(255,255,255,0.88); backdrop-filter: blur(4px); z-index: 999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+    #loader-overlay { position: fixed; inset: 0; background: rgba(255,255,255,0.9); backdrop-filter: blur(4px); z-index: 999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
     .heart-loader { font-size: 54px; animation: heartbeat 1.2s infinite ease-in-out; }
     .loader-txt { font-size: 14px; font-weight: 600; color: var(--muted); }
 
@@ -39,7 +40,12 @@
     .btn-gray { background: #e4e6eb; color: #050505; border: none; padding: 8px 14px; border-radius: 6px; font-weight: 600; font-size: 13px; }
     .btn-red { background: #fee2e2; color: #dc2626; border: none; padding: 10px; border-radius: 8px; font-weight: 700; width: 100%; font-size: 14px; }
 
-    /* Barre de Stories dans Personnes */
+    /* Bouton + moderne pour ajouter photos/vidéos */
+    .plus-picker { width: 64px; height: 64px; border-radius: 14px; border: 2px dashed var(--fb); background: #e7f3ff; color: var(--fb); font-size: 32px; font-weight: 700; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+    .picker-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+    .file-badge { font-size: 13px; color: var(--muted); font-weight: 600; }
+
+    /* Stories */
     .stories-bar { display: flex; gap: 10px; overflow-x: auto; padding: 6px 2px 12px; margin-bottom: 8px; scrollbar-width: none; }
     .stories-bar::-webkit-scrollbar { display: none; }
     .story-card { width: 96px; height: 150px; border-radius: 14px; background: #222; flex-shrink: 0; position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; padding: 8px; color: #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
@@ -47,20 +53,31 @@
     .story-ring { width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--fb); background: var(--fb); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; z-index: 2; overflow: hidden; }
     .story-ring img { position: static; width: 100%; height: 100%; opacity: 1; }
     .story-name { font-size: 11px; font-weight: 700; z-index: 2; text-shadow: 0 1px 3px rgba(0,0,0,0.8); line-height: 1.2; }
-    #story-viewer { position: fixed; inset: 0; background: #000; z-index: 1000; display: flex; flex-direction: column; justify-content: space-between; color: #fff; }
+    #story-viewer, #album-viewer { position: fixed; inset: 0; background: #000; z-index: 1000; display: flex; flex-direction: column; justify-content: space-between; color: #fff; }
     #story-viewer img, #story-viewer video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+    .floating-heart { position: absolute; bottom: 85px; font-size: 32px; pointer-events: none; z-index: 20; animation: floatHeart 1.3s ease-out forwards; }
+    .story-footer { position: relative; z-index: 10; padding: 14px 18px 24px; background: linear-gradient(to top, rgba(0,0,0,0.85), transparent); display: flex; justify-content: space-between; align-items: center; }
 
-    /* Profil style Facebook */
+    /* Profil Facebook & Compteurs */
     .cover-box { height: 165px; background: linear-gradient(135deg, #1877f2, #00c6ff); position: relative; }
     .cover-box img { width: 100%; height: 100%; object-fit: cover; }
     .pfp-wrap { width: 112px; height: 112px; border-radius: 50%; border: 4px solid #fff; margin: -56px auto 8px; position: relative; background: var(--fb); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: 800; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
     .pfp-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    .stats-bar { display: flex; justify-content: space-around; padding: 10px 0; margin: 10px 0; border-top: 1px solid #e4e6eb; border-bottom: 1px solid #e4e6eb; }
+    .stat-box strong { display: block; font-size: 17px; color: var(--text); }
+    .stat-box span { font-size: 12px; color: var(--muted); }
     .mini-av { width: 50px; height: 50px; border-radius: 50%; background: var(--fb); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 19px; margin-right: 12px; flex-shrink: 0; overflow: hidden; }
     .mini-av img { width: 100%; height: 100%; object-fit: cover; }
 
-    /* Publications & Chat */
+    /* Multi-photos grille Facebook */
     .post-head { display: flex; align-items: center; padding: 12px 14px 8px; }
     .post-media { width: 100%; max-height: 440px; object-fit: cover; background: #000; display: block; }
+    .multi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px; background: #000; position: relative; }
+    .multi-grid img { width: 100%; height: 195px; object-fit: cover; display: block; }
+    .more-badge { position: absolute; bottom: 0; right: 0; width: 50%; height: 195px; background: rgba(0,0,0,0.55); color: #fff; font-size: 28px; font-weight: 800; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+    #album-scroll { flex: 1; overflow-y: auto; padding: 16px 0; display: flex; flex-direction: column; gap: 12px; }
+    #album-scroll img { width: 100%; max-height: 80vh; object-fit: contain; background: #111; }
+
     .post-stats { padding: 8px 14px; font-size: 13px; color: var(--muted); display: flex; justify-content: space-between; border-bottom: 1px solid #e4e6eb; }
     .post-actions { display: flex; border-bottom: 1px solid #e4e6eb; }
     .act-btn { flex: 1; background: none; border: none; padding: 10px 4px; font-size: 13px; font-weight: 600; color: var(--muted); display: flex; align-items: center; justify-content: center; gap: 5px; }
@@ -87,20 +104,34 @@
     <div class="loader-txt" id="loader-text">Chargement en cours...</div>
   </div>
 
-  <!-- LECTEUR PLEIN ÉCRAN DES STORIES -->
+  <!-- LECTEUR STORIES -->
   <div id="story-viewer" class="hidden">
     <div id="story-media-wrap"></div>
     <div style="position:relative; z-index:5; display:flex; justify-content:space-between; align-items:center; padding:16px; background:linear-gradient(to bottom, rgba(0,0,0,0.7), transparent);">
       <strong id="story-author-name" style="font-size:15px;">Story</strong>
       <button id="btn-close-story" style="background:rgba(255,255,255,0.2); color:#fff; border:none; width:34px; height:34px; border-radius:50%; font-size:18px;">✕</button>
     </div>
-    <div id="story-caption-txt" style="position:relative; z-index:5; padding:20px; text-align:center; background:linear-gradient(to top, rgba(0,0,0,0.8), transparent); font-size:15px;"></div>
+    <div id="story-caption-txt" style="position:relative; z-index:5; padding:10px 20px; text-align:center; font-size:15px;"></div>
+    <div class="story-footer">
+      <span id="story-views-txt" style="font-size:13px; font-weight:600; color:#e4e6eb;">👁️ 0 vue</span>
+      <button id="btn-story-heart" style="background:rgba(255,255,255,0.2); border:none; width:46px; height:46px; border-radius:50%; font-size:24px;">❤️</button>
+    </div>
   </div>
 
-  <div id="auth-screen" class="container anim" style="margin-top: 30px;">
+  <!-- VISIONNEUSE MULTI-PHOTOS -->
+  <div id="album-viewer" class="hidden">
+    <div style="display:flex; justify-content:space-between; align-items:center; padding:14px 16px; border-bottom:1px solid #222;">
+      <strong id="album-title">Photos</strong>
+      <button id="btn-close-album" style="background:rgba(255,255,255,0.2); color:#fff; border:none; width:34px; height:34px; border-radius:50%; font-size:18px;">✕</button>
+    </div>
+    <div id="album-scroll"></div>
+  </div>
+
+  <!-- CONNEXION CONNECTPEOPLE -->
+  <div id="auth-screen" class="container anim hidden" style="margin-top: 30px;">
     <div class="card pad" style="padding: 22px;">
-      <div class="logo" style="font-size: 30px; text-align:center; margin-bottom:6px;">facebook</div>
-      <p style="color:var(--muted); font-size:13px; text-align:center; margin-bottom:18px;">ConnectPeople • Retrouvez vos amis et discutez</p>
+      <div class="logo" style="font-size: 30px; text-align:center; margin-bottom:6px;">ConnectPeople</div>
+      <p style="color:var(--muted); font-size:13px; text-align:center; margin-bottom:18px;">Retrouvez vos amis, partagez vos moments et discutez</p>
       <input type="text" id="auth-name" placeholder="Nom complet (inscription)">
       <input type="text" id="auth-bio" placeholder="Ville ou bio courte (inscription)">
       <input type="email" id="auth-email" placeholder="Adresse e-mail">
@@ -110,6 +141,7 @@
     </div>
   </div>
 
+  <!-- APPLICATION PRINCIPALE -->
   <div id="app-screen" class="hidden">
     <header>
       <div class="logo" id="nav-logo">ConnectPeople</div>
@@ -151,7 +183,11 @@
       <div id="view-videos" class="hidden anim">
         <div class="card pad">
           <h4 style="margin-bottom:8px; font-size:15px;">Publier une vidéo (Reel)</h4>
-          <input type="file" id="vid-file" accept="video/*">
+          <input type="file" id="vid-file" accept="video/*" class="hidden">
+          <div class="picker-row">
+            <div class="plus-picker" onclick="document.getElementById('vid-file').click()">+</div>
+            <span class="file-badge" id="vid-badge">Ajouter une vidéo</span>
+          </div>
           <input type="text" id="vid-caption" placeholder="Décrivez votre vidéo...">
           <button class="btn" id="btn-pub-vid">Publier la vidéo</button>
         </div>
@@ -164,13 +200,17 @@
         <div id="requests-container"></div>
       </div>
 
-      <!-- 5. PROFIL STYLE FACEBOOK -->
+      <!-- 5. PROFIL FACEBOOK (COMPTEURS + MULTI-PHOTOS) -->
       <div id="view-profile" class="hidden anim">
         <button class="btn-gray" id="btn-back-profile" style="margin-bottom:10px;">← Retour</button>
         <div class="card" id="profile-fb-header"></div>
         <div id="upload-box" class="card pad hidden">
-          <h4 style="margin-bottom:8px; font-size:15px;">Exprimez-vous</h4>
-          <input type="file" id="post-file" accept="image/*,video/*">
+          <h4 style="margin-bottom:8px; font-size:15px;">Créer une publication (1 ou plusieurs photos)</h4>
+          <input type="file" id="post-file" accept="image/*,video/*" multiple class="hidden">
+          <div class="picker-row">
+            <div class="plus-picker" onclick="document.getElementById('post-file').click()">+</div>
+            <span class="file-badge" id="post-badge">Ajouter des photos ou vidéos</span>
+          </div>
           <input type="text" id="post-caption" placeholder="Quoi de neuf ?">
           <select id="post-privacy">
             <option value="public">🌍 Public (Tout le monde sur mon profil)</option>
@@ -193,13 +233,17 @@
           <button class="btn" id="btn-save-info">Enregistrer</button>
         </div>
         <div class="card pad">
-          <h4 style="margin-bottom:8px; font-size:15px;">Photos de profil et couverture</h4>
-          <label style="font-size:12px; color:var(--muted);">Photo de profil :</label>
-          <input type="file" id="avatar-file" accept="image/*">
-          <button class="btn-gray" id="btn-avatar" style="width:100%; margin-bottom:10px;">Changer photo de profil</button>
-          <label style="font-size:12px; color:var(--muted);">Photo de couverture :</label>
-          <input type="file" id="cover-file" accept="image/*">
-          <button class="btn-gray" id="btn-cover" style="width:100%;">Changer couverture</button>
+          <h4 style="margin-bottom:8px; font-size:15px;">Photo de profil & couverture</h4>
+          <input type="file" id="avatar-file" accept="image/*" class="hidden">
+          <div class="picker-row">
+            <div class="plus-picker" onclick="document.getElementById('avatar-file').click()">+</div>
+            <button class="btn-gray" id="btn-avatar" style="flex:1;">Mettre à jour photo de profil</button>
+          </div>
+          <input type="file" id="cover-file" accept="image/*" class="hidden">
+          <div class="picker-row" style="margin-bottom:0;">
+            <div class="plus-picker" onclick="document.getElementById('cover-file').click()">+</div>
+            <button class="btn-gray" id="btn-cover" style="flex:1;">Mettre à jour photo de couverture</button>
+          </div>
         </div>
         <div class="card pad">
           <h4 style="margin-bottom:8px; font-size:15px;">Confidentialité</h4>
@@ -236,6 +280,7 @@
 
     firebase.initializeApp(firebaseConfig);
     const auth = firebase.auth(), db = firebase.firestore();
+    auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
     const CLOUD_NAME = "fnv8useb", UPLOAD_PRESET = "connectpeople";
     let currentUser = null, myProfile = { full_name: "Utilisateur", bio: "" }, activeChatId = null, unsubChat = null;
 
@@ -271,9 +316,17 @@
       }
     }
 
+    document.getElementById("vid-file").onchange = (e) => {
+      document.getElementById("vid-badge").innerText = e.target.files.length ? "1 vidéo prête ✓" : "Ajouter une vidéo";
+    };
+    document.getElementById("post-file").onchange = (e) => {
+      const n = e.target.files.length;
+      document.getElementById("post-badge").innerText = n ? `${n} fichier(s) sélectionné(s) ✓` : "Ajouter des photos ou vidéos";
+    };
+
+    setLoading(true, "Ouverture de ConnectPeople...");
     auth.onAuthStateChanged(async (user) => {
       if (user) {
-        setLoading(true, "Connexion...");
         currentUser = user;
         try {
           const snap = await db.collection("profiles").doc(user.uid).get();
@@ -285,6 +338,7 @@
         switchTab("messages");
       } else {
         currentUser = null;
+        setLoading(false);
         document.getElementById("app-screen").classList.add("hidden");
         document.getElementById("auth-screen").classList.remove("hidden");
       }
@@ -294,7 +348,7 @@
       const name = document.getElementById("auth-name").value.trim(), bio = document.getElementById("auth-bio").value.trim() || "Membre ConnectPeople", email = document.getElementById("auth-email").value.trim(), pass = document.getElementById("auth-pass").value;
       if (!name || !email || pass.length < 6) return alert("Nom, e-mail et mot de passe (6 car. min.) requis.");
       setLoading(true, "Création du compte...");
-      try { const cred = await auth.createUserWithEmailAndPassword(email, pass); await db.collection("profiles").doc(cred.user.uid).set({ full_name: name, bio, locked: false, created_at: Date.now() }); }
+      try { const cred = await auth.createUserWithEmailAndPassword(email, pass); await db.collection("profiles").doc(cred.user.uid).set({ full_name: name, bio, locked: false, followers: new Array(), created_at: Date.now() }); }
       catch (e) { alert("Erreur : " + e.message); } finally { setLoading(false); }
     };
 
@@ -317,6 +371,7 @@
     document.getElementById("btn-back-settings").onclick = () => openProfile(currentUser.uid);
     document.getElementById("search-box").oninput = () => loadPeople();
     document.getElementById("btn-close-story").onclick = () => { document.getElementById("story-viewer").classList.add("hidden"); document.getElementById("story-media-wrap").innerHTML = ""; };
+    document.getElementById("btn-close-album").onclick = () => { document.getElementById("album-viewer").classList.add("hidden"); document.getElementById("album-scroll").innerHTML = ""; };
 
     function switchTab(tab) {
       if (unsubChat) { unsubChat(); unsubChat = null; }
@@ -338,15 +393,31 @@
       const cutoff = Date.now() - 86400000;
       const snap = await db.collection("stories").where("created_at", ">", cutoff).get();
       snap.forEach(d => {
-        const s = d.data();
+        const s = d.data(), storyId = d.id, views = s.views || new Array();
         const card = document.createElement("div"); card.className = "story-card";
         const bg = s.kind === "video" ? `<video src="${s.media_url}" muted></video>` : `<img src="${s.media_url}">`;
-        card.innerHTML = `${bg}<div class="story-ring">${s.avatar ? `<img src="${s.avatar}">` : (s.author_name || "U")[0]}</div><span class="story-name">${s.author_name}</span>`;
-        card.onclick = () => {
+        card.innerHTML = `${bg}<div class="story-ring">${s.avatar ? `<img src="${s.avatar}">` : (s.author_name || "U")[0]}</div><span class="story-name">${s.author_name}<br><small style="font-weight:400; opacity:0.9;">👁️ ${views.length}</small></span>`;
+        card.onclick = async () => {
           document.getElementById("story-author-name").innerText = s.author_name;
           document.getElementById("story-caption-txt").innerText = s.caption || "";
           document.getElementById("story-media-wrap").innerHTML = s.kind === "video" ? `<video src="${s.media_url}" autoplay controls playsinline></video>` : `<img src="${s.media_url}">`;
           document.getElementById("story-viewer").classList.remove("hidden");
+          let curViews = [...views];
+          if (s.user_id !== currentUser.uid && !curViews.includes(currentUser.uid)) {
+            curViews.push(currentUser.uid);
+            await db.collection("stories").doc(storyId).update({ views: curViews });
+          }
+          const hCount = s.hearts || 0;
+          document.getElementById("story-views-txt").innerText = `👁️ ${curViews.length} vue(s)  •  ❤️ ${hCount}`;
+          document.getElementById("btn-story-heart").onclick = async () => {
+            const h = document.createElement("div"); h.className = "floating-heart"; h.innerText = "❤️";
+            h.style.right = (20 + Math.random() * 50) + "px";
+            document.getElementById("story-viewer").appendChild(h);
+                  setTimeout(() => h.remove(), 1300);
+            const nextH = (s.hearts || 0) + 1; s.hearts = nextH;
+            document.getElementById("story-views-txt").innerText = `👁️ ${curViews.length} vue(s)  •  ❤️ ${nextH}`;
+            await db.collection("stories").doc(storyId).update({ hearts: nextH });
+          };
         };
         bar.appendChild(card);
       });
@@ -355,10 +426,10 @@
     document.getElementById("story-file").onchange = async (e) => {
       const f = e.target.files.item(0);
       if (!f) return;
-      const caption = prompt("Ajouter un petit texte sur votre story (facultatif) :") || "";
+      const caption = prompt("Ajouter un texte sur votre story (facultatif) :") || "";
       try {
         const res = await uploadMedia(f, "auto");
-        await db.collection("stories").add({ user_id: currentUser.uid, author_name: myProfile.full_name || "Membre", avatar: myProfile.avatar_url || "", media_url: res.url, kind: res.kind, caption, created_at: Date.now() });
+        await db.collection("stories").add({ user_id: currentUser.uid, author_name: myProfile.full_name || "Membre", avatar: myProfile.avatar_url || "", media_url: res.url, kind: res.kind, caption, views: new Array(), hearts: 0, created_at: Date.now() });
         loadStories();
       } catch (err) { alert("Erreur story : " + err.message); }
       e.target.value = "";
@@ -410,13 +481,30 @@
       } finally { setLoading(false); }
     }
 
+    function openAlbum(urls, authorName) {
+      document.getElementById("album-title").innerText = `Photos de ${authorName} (${urls.length})`;
+      const scroll = document.getElementById("album-scroll");
+      scroll.innerHTML = urls.map(u => `<img src="${u}">`).join("");
+      document.getElementById("album-viewer").classList.remove("hidden");
+    }
+
     function renderFbPost(postId, p, author, container, refreshFn) {
       const likes = p.likes || new Array(), isLiked = likes.includes(currentUser.uid), cmts = p.comments || new Array();
       const icons = { public: "🌍", friends: "👥", private: "🔒" };
-      const src = p.media_url || p.image_url || "";
-      const mediaHtml = !src ? "" : (p.kind === "video" ? `<video class="post-media" src="${src}" controls playsinline></video>` : `<img class="post-media" src="${src}">`);
+      const urls = p.media_urls || (p.media_url ? [p.media_url] : (p.image_url ? [p.image_url] : new Array()));
+
+      let mediaHtml = "";
+      if (urls.length === 1) {
+        mediaHtml = p.kind === "video" ? `<video class="post-media" src="${urls.item ? urls.item(0) : urls[0]}" controls playsinline></video>` : `<img class="post-media album-open" src="${urls[0]}">`;
+      } else if (urls.length > 1) {
+        const shown = urls.slice(0, 4);
+        const extra = urls.length > 4 ? `<div class="more-badge">+${urls.length - 4}</div>` : "";
+        mediaHtml = `<div class="multi-grid album-open">${shown.map(u => `<img src="${u}">`).join("")}${extra}</div>`;
+      }
+
       const card = document.createElement("div"); card.className = "card anim";
       card.innerHTML = `<div class="post-head">${avHtml(author)}<div><strong style="font-size:14px;">${author.full_name}</strong><div style="font-size:11px; color:var(--muted);">${icons[p.privacy || 'public']} Publication</div></div></div>${p.caption ? `<p style="padding:0 14px 10px; font-size:14px;">${p.caption}</p>` : ""}${mediaHtml}<div class="post-stats"><span>❤️ ${likes.length} J'aime</span><span>${cmts.length} commentaires</span></div><div class="post-actions"><button class="act-btn like-btn ${isLiked ? 'like-pop' : ''}">${isLiked ? '❤️ Aimé' : '🤍 J’aime'}</button><button class="act-btn cmt-toggle">💬 Commenter</button><button class="act-btn share-btn">↗️ Partager</button></div><div class="cmt-zone hidden"><div class="cmt-list">${cmts.map(c => `<div class="cmt-item"><strong>${c.name} :</strong> ${c.text}</div>`).join("")}</div><div style="display:flex; gap:6px; margin-top:6px;"><input type="text" class="cmt-in" placeholder="Écrire un commentaire..." style="margin:0; padding:8px 11px;"><button class="btn btn-sm cmt-send">➤</button></div></div>`;
+      if (card.querySelector(".album-open") && p.kind !== "video") card.querySelector(".album-open").onclick = () => openAlbum(urls, author.full_name);
       card.querySelector(".like-btn").onclick = async () => { const next = isLiked ? likes.filter(id => id !== currentUser.uid) : [...likes, currentUser.uid]; await db.collection("posts").doc(postId).update({ likes: next }); refreshFn(); };
       card.querySelector(".cmt-toggle").onclick = () => card.querySelector(".cmt-zone").classList.toggle("hidden");
       card.querySelector(".cmt-send").onclick = async () => { const txt = card.querySelector(".cmt-in").value.trim(); if (!txt) return; await db.collection("posts").doc(postId).update({ comments: [...cmts, { name: myProfile.full_name, text: txt }] }); refreshFn(); };
@@ -430,18 +518,21 @@
         if (isMe) document.getElementById("tab-me").classList.add("active");
         const pSnap = await db.collection("profiles").doc(userId).get(), profile = pSnap.exists ? pSnap.data() : { full_name: "Membre", bio: "" };
         const fSnap = await db.collection("friendships").where("status", "==", "accepted").get();
-        let isFriend = false;
-        fSnap.forEach(d => { const r = d.data(); if ((r.sender_id === currentUser.uid && r.receiver_id === userId) || (r.receiver_id === currentUser.uid && r.sender_id === userId)) isFriend = true; });
+        let isFriend = false, friendsCount = 0;
+        fSnap.forEach(d => { const r = d.data(); if (r.sender_id === userId || r.receiver_id === userId) friendsCount++; if ((r.sender_id === currentUser.uid && r.receiver_id === userId) || (r.receiver_id === currentUser.uid && r.sender_id === userId)) isFriend = true; });
+        const followers = profile.followers || new Array(), isFollowing = followers.includes(currentUser.uid);
+        const postsSnap = await db.collection("posts").where("user_id", "==", userId).get(), all = new Array();
+        postsSnap.forEach(d => all.push({ id: d.id, ...d.data() }));
         const lockedView = profile.locked && !isMe && !isFriend;
         document.getElementById("upload-box").classList.toggle("hidden", !isMe);
         const coverHtml = (!lockedView && profile.cover_url) ? `<img src="${profile.cover_url}">` : "";
-        document.getElementById("profile-fb-header").innerHTML = `<div class="cover-box">${coverHtml}</div>${avHtml(profile, lockedView, true)}<div class="pad" style="padding-top:4px;"><h2 style="font-size:20px;">${profile.full_name} ${profile.locked ? '🔒' : ''}</h2><p style="color:var(--muted); font-size:13px; margin:4px 0 12px;">${profile.bio || ''}</p>${lockedView ? `<p style="background:#f0f2f5; padding:10px; border-radius:10px; font-size:13px; color:var(--muted);">🔒 Profil verrouillé. Devenez amis pour voir ses photos.</p>` : ""}${!isMe ? `<button class="btn btn-sm" id="prof-chat-btn">💬 Envoyer un message</button>` : `<button class="btn-gray" id="prof-edit-btn">⚙️ Paramètres du profil</button>`}</div>`;
-        if (!isMe) document.getElementById("prof-chat-btn").onclick = () => openChat(userId, profile.full_name);
-        else document.getElementById("prof-edit-btn").onclick = () => openSettings();
+        document.getElementById("profile-fb-header").innerHTML = `<div class="cover-box">${coverHtml}</div>${avHtml(profile, lockedView, true)}<div class="pad" style="padding-top:4px; text-align:center;"><h2 style="font-size:20px;">${profile.full_name} ${profile.locked ? '🔒' : ''}</h2><p style="color:var(--muted); font-size:13px; margin:4px 0 8px;">${profile.bio || ''}</p><div class="stats-bar"><div class="stat-box"><strong>${followers.length}</strong><span>Followers</span></div><div class="stat-box"><strong>${friendsCount}</strong><span>Amis</span></div><div class="stat-box"><strong>${all.length}</strong><span>Publications</span></div></div>${lockedView ? `<p style="background:#f0f2f5; padding:10px; border-radius:10px; font-size:13px; color:var(--muted);">🔒 Profil verrouillé. Devenez amis pour voir ses photos.</p>` : ""}${!isMe ? `<div style="display:flex; gap:8px; justify-content:center;"><button class="btn btn-sm" id="prof-follow-btn" style="background:${isFollowing ? '#e4e6eb' : '#1877f2'}; color:${isFollowing ? '#050505' : '#fff'};">${isFollowing ? 'Suivi(e) ✓' : '+ Suivre'}</button><button class="btn-gray" id="prof-chat-btn">💬 Message</button></div>` : `<button class="btn-gray" id="prof-edit-btn" style="width:100%;">⚙️ Paramètres du profil</button>`}</div>`;
+        if (!isMe) {
+          document.getElementById("prof-chat-btn").onclick = () => openChat(userId, profile.full_name);
+          document.getElementById("prof-follow-btn").onclick = async () => { const nextF = isFollowing ? followers.filter(id => id !== currentUser.uid) : [...followers, currentUser.uid]; await db.collection("profiles").doc(userId).update({ followers: nextF }); openProfile(userId); };
+        } else document.getElementById("prof-edit-btn").onclick = () => openSettings();
         const postsBox = document.getElementById("profile-posts-container"); postsBox.innerHTML = "";
         if (lockedView) return;
-        const postsSnap = await db.collection("posts").where("user_id", "==", userId).get(), all = new Array();
-        postsSnap.forEach(d => all.push({ id: d.id, ...d.data() }));
         all.sort((a, b) => b.created_at - a.created_at);
         const vis = all.filter(p => isMe || p.privacy === "public" || (p.privacy === "friends" && isFriend));
         if (!vis.length) { postsBox.innerHTML = `<p style="color:var(--muted); text-align:center; padding:15px;">Aucune publication visible.</p>`; return; }
@@ -449,40 +540,67 @@
       } finally { setLoading(false); }
     }
 
-    async function openSettings() {
-      switchTab("settings");
-      const snap = await db.collection("profiles").doc(currentUser.uid).get(), d = snap.data() || {};
-      document.getElementById("set-name").value = d.full_name || ""; document.getElementById("set-bio").value = d.bio || "";
-    }
-
+    async function openSettings() { switchTab("settings"); const snap = await db.collection("profiles").doc(currentUser.uid).get(), d = snap.data() || {}; document.getElementById("set-name").value = d.full_name || ""; document.getElementById("set-bio").value = d.bio || ""; }
     document.getElementById("btn-save-info").onclick = async () => { const name = document.getElementById("set-name").value.trim(), bio = document.getElementById("set-bio").value.trim(); if (!name) return alert("Nom requis."); setLoading(true); await db.collection("profiles").doc(currentUser.uid).update({ full_name: name, bio }); myProfile.full_name = name; myProfile.bio = bio; setLoading(false); alert("Enregistré !"); };
-    document.getElementById("btn-avatar").onclick = async () => { const f = document.getElementById("avatar-file").files.item(0); if (!f) return alert("Choisissez une image."); const res = await uploadMedia(f, "image"); await db.collection("profiles").doc(currentUser.uid).update({ avatar_url: res.url }); myProfile.avatar_url = res.url; openProfile(currentUser.uid); };
-    document.getElementById("btn-cover").onclick = async () => { const f = document.getElementById("cover-file").files.item(0); if (!f) return alert("Choisissez une image."); const res = await uploadMedia(f, "image"); await db.collection("profiles").doc(currentUser.uid).update({ cover_url: res.url }); openProfile(currentUser.uid); };
+    document.getElementById("btn-avatar").onclick = async () => { const f = document.getElementById("avatar-file").files.item(0); if (!f) return alert("Appuyez d'abord sur + pour choisir une photo."); const res = await uploadMedia(f, "image"); await db.collection("profiles").doc(currentUser.uid).update({ avatar_url: res.url }); myProfile.avatar_url = res.url; openProfile(currentUser.uid); };
+    document.getElementById("btn-cover").onclick = async () => { const f = document.getElementById("cover-file").files.item(0); if (!f) return alert("Appuyez d'abord sur + pour choisir une couverture."); const res = await uploadMedia(f, "image"); await db.collection("profiles").doc(currentUser.uid).update({ cover_url: res.url }); openProfile(currentUser.uid); };
     document.getElementById("btn-lock-toggle").onclick = async () => { const snap = await db.collection("profiles").doc(currentUser.uid).get(), next = !(snap.data().locked); await db.collection("profiles").doc(currentUser.uid).update({ locked: next }); alert(next ? "Profil verrouillé 🔒" : "Profil public 🌍"); };
     document.getElementById("btn-change-pass").onclick = async () => { const np = document.getElementById("set-new-pass").value; if (np.length < 6) return alert("6 caractères min."); setLoading(true); try { await currentUser.updatePassword(np); document.getElementById("set-new-pass").value = ""; alert("Mot de passe modifié !"); } catch (e) { alert("Reconnectez-vous d'abord : " + e.message); } finally { setLoading(false); } };
-    document.getElementById("btn-upload").onclick = async () => { const f = document.getElementById("post-file").files.item(0), caption = document.getElementById("post-caption").value.trim(), privacy = document.getElementById("post-privacy").value; if (!f && !caption) return alert("Ajoutez du contenu."); try { let media_url = "", kind = "text"; if (f) { const res = await uploadMedia(f, "auto"); media_url = res.url; kind = res.kind; } await db.collection("posts").add({ user_id: currentUser.uid, media_url, kind, caption, privacy, likes: new Array(), comments: new Array(), created_at: Date.now() }); document.getElementById("post-caption").value = ""; document.getElementById("post-file").value = ""; openProfile(currentUser.uid); } catch (e) { alert("Erreur : " + e.message); } };
-    document.getElementById("btn-pub-vid").onclick = async () => { const f = document.getElementById("vid-file").files.item(0), caption = document.getElementById("vid-caption").value.trim(); if (!f) return alert("Choisissez une vidéo."); try { const res = await uploadMedia(f, "video"); await db.collection("posts").add({ user_id: currentUser.uid, media_url: res.url, kind: "video", caption, privacy: "public", likes: new Array(), comments: new Array(), created_at: Date.now() }); document.getElementById("vid-caption").value = ""; document.getElementById("vid-file").value = ""; loadVideos(); } catch (e) { alert("Erreur : " + e.message); } };
 
-    async function loadVideos() {
-      const box = document.getElementById("videos-container"); setLoading(true);
-      try { const pSnap = await db.collection("profiles").get(), usersMap = {}; pSnap.forEach(d => usersMap[d.id] = d.data()); const snap = await db.collection("posts").where("kind", "==", "video").get(), vids = new Array(); snap.forEach(d => vids.push({ id: d.id, ...d.data() })); vids.sort((a, b) => b.created_at - a.created_at); box.innerHTML = vids.length ? "" : "<p style='color:var(--muted); text-align:center;'>Aucune vidéo publiée.</p>"; vids.forEach(v => { if (v.privacy === "public" || v.user_id === currentUser.uid) renderFbPost(v.id, v, usersMap[v.user_id] || { full_name: "Membre" }, box, loadVideos); }); } finally { setLoading(false); }
-    }
+    document.getElementById("btn-upload").onclick = async () => {
+      const files = document.getElementById("post-file").files, caption = document.getElementById("post-caption").value.trim(), privacy = document.getElementById("post-privacy").value;
+      if (!files.length && !caption) return alert("Appuyez sur + ou écrivez un texte.");
+      try {
+        const media_urls = new Array(); let kind = "text";
+        for (let i = 0; i < files.length; i++) { const res = await uploadMedia(files.item(i), "auto"); media_urls.push(res.url); kind = res.kind; }
+        await db.collection("posts").add({ user_id: currentUser.uid, media_urls, media_url: media_urls.item ? media_urls.item(0) : (media_urls[0] || ""), kind, caption, privacy, likes: new Array(), comments: new Array(), created_at: Date.now() });
+        document.getElementById("post-caption").value = ""; document.getElementById("post-file").value = ""; document.getElementById("post-badge").innerText = "Ajouter des photos ou vidéos";
+        openProfile(currentUser.uid);
+      } catch (e) { alert("Erreur : " + e.message); }
+    };
 
-    async function loadChatList() {
-      const box = document.getElementById("chats-list"); setLoading(true);
-      try { const pSnap = await db.collection("profiles").get(); box.innerHTML = ""; pSnap.forEach(d => { if (d.id === currentUser.uid) return; const u = d.data(), card = document.createElement("div"); card.className = "card pad"; card.innerHTML = `<div style="display:flex; align-items:center; justify-content:space-between;"><div style="display:flex; align-items:center;">${avHtml(u, u.locked)}<div><strong>${u.full_name}</strong><p style="font-size:12px; color:var(--muted);">Appuyez pour discuter</p></div></div><span style="font-size:18px;">💬</span></div>`; card.onclick = () => openChat(d.id, u.full_name); box.appendChild(card); }); if (!box.innerHTML) box.innerHTML = "<p style='color:var(--muted); text-align:center; padding:20px;'>Aucune autre personne inscrite.</p>"; } finally { setLoading(false); }
-    }
+    document.getElementById("btn-pub-vid").onclick = async () => {
+      const f = document.getElementById("vid-file").files.item(0), caption = document.getElementById("vid-caption").value.trim();
+      if (!f) return alert("Appuyez sur + pour choisir une vidéo.");
+      try { const res = await uploadMedia(f, "video"); await db.collection("posts").add({ user_id: currentUser.uid, media_urls: [res.url], media_url: res.url, kind: "video", caption, privacy: "public", likes: new Array(), comments: new Array(), created_at: Date.now() }); document.getElementById("vid-caption").value = ""; document.getElementById("vid-file").value = ""; document.getElementById("vid-badge").innerText = "Ajouter une vidéo"; loadVideos(); } catch (e) { alert("Erreur : " + e.message); }
+    };
 
-    function openChat(userId, name) {
-      switchTab("chat"); activeChatId = userId; document.getElementById("chat-title").innerText = name; document.getElementById("picker-area").classList.add("hidden");
+    async function loadVideos() { const box = document.getElementById("videos-container"); setLoading(true); try { const pSnap = await db.collection("profiles").get(), usersMap = {}; pSnap.forEach(d => usersMap[d.id] = d.data()); const snap = await db.collection("posts").where("kind", "==", "video").get(), vids = new Array(); snap.forEach(d => vids.push({ id: d.id, ...d.data() })); vids.sort((a, b) => b.created_at - a.created_at); box.innerHTML = vids.length ? "" : "<p style='color:var(--muted); text-align:center;'>Aucune vidéo publiée.</p>"; vids.forEach(v => { if (v.privacy === "public" || v.user_id === currentUser.uid) renderFbPost(v.id, v, usersMap[v.user_id] || { full_name: "Membre" }, box, loadVideos); }); } finally { setLoading(false); } }
+    async function loadChatList() { const box = document.getElementById("chats-list"); setLoading(true); try { const pSnap = await db.collection("profiles").get(); box.innerHTML = ""; pSnap.forEach(d => { if (d.id === currentUser.uid) return; const u = d.data(), card = document.createElement("div"); card.className = "card pad"; card.innerHTML = `<div style="display:flex; align-items:center; justify-content:space-between;"><div style="display:flex; align-items:center;">${avHtml(u, u.locked)}<div><strong>${u.full_name}</strong><p style="font-size:12px; color:var(--muted);">Appuyez pour discuter</p></div></div><span style="font-size:18px;">💬</span></div>`; card.onclick = () => openChat(d.id, u.full_name); box.appendChild(card); }); if (!box.innerHTML) box.innerHTML = "<p style='color:var(--muted); text-align:center; padding:20px;'>Aucune autre personne inscrite.</p>"; } finally { setLoading(false); } }
+          function openChat(userId, name) {
+      switchTab("chat"); activeChatId = userId; document.getElementById("chat-title").innerText = name;
+      document.getElementById("picker-area").classList.add("hidden");
       const roomId = [currentUser.uid, userId].sort().join("_");
-      unsubChat = db.collection("chats").doc(roomId).collection("messages").orderBy("created_at", "asc").onSnapshot((snap) => { const box = document.getElementById("chat-box"); box.innerHTML = ""; snap.forEach(d => { const m = d.data(); const body = m.gif ? `<img class="gif-msg" src="${m.gif}">` : m.content; box.innerHTML += `<div class="msg ${m.sender_id === currentUser.uid ? "sent" : "received"}">${body}</div>`; }); box.scrollTop = box.scrollHeight; });
+      unsubChat = db.collection("chats").doc(roomId).collection("messages").orderBy("created_at", "asc").onSnapshot((snap) => {
+        const box = document.getElementById("chat-box"); box.innerHTML = "";
+        snap.forEach(d => {
+          const m = d.data();
+          const body = m.gif ? `<img class="gif-msg" src="${m.gif}">` : m.content;
+          box.innerHTML += `<div class="msg ${m.sender_id === currentUser.uid ? "sent" : "received"}">${body}</div>`;
+        });
+        box.scrollTop = box.scrollHeight;
+      });
     }
 
-    document.getElementById("btn-toggle-emoji").onclick = () => { const area = document.getElementById("picker-area"); area.classList.toggle("hidden"); area.innerHTML = `<div class="emoji-grid">${EMOJIS.map(e => `<span onclick="document.getElementById('msg-input').value+='${e}'">${e}</span>`).join("")}</div>`; };
-    document.getElementById("btn-toggle-gif").onclick = () => { const area = document.getElementById("picker-area"); area.classList.toggle("hidden"); const list = ["10002494", "3o7aD2d7hy9ktXNDP2", "l0MYt5jPR6QX5pnqM", "26u4cqiYI30juCOGY", "xT9IgG50Fb7Mi0prBC", "l3q2K5jinAlChoCLS"]; area.innerHTML = `<div class="gif-grid">${list.map(id => { const u = "https://media." + "giphy" + ".com/media/" + id + "/200.gif"; return `<img src="${u}" onclick="sendGif('${u}')">`; }).join("")}</div>`; };
-    window.sendGif = async (gifUrl) => { if (!activeChatId) return; document.getElementById("picker-area").classList.add("hidden"); const roomId = [currentUser.uid, activeChatId].sort().join("_"); await db.collection("chats").doc(roomId).collection("messages").add({ sender_id: currentUser.uid, gif: gifUrl, created_at: Date.now() }); };
-         document.getElementById("btn-send").onclick = async () => {
+    document.getElementById("btn-toggle-emoji").onclick = () => {
+      const area = document.getElementById("picker-area"); area.classList.toggle("hidden");
+      area.innerHTML = `<div class="emoji-grid">${EMOJIS.map(e => `<span onclick="document.getElementById('msg-input').value+='${e}'">${e}</span>`).join("")}</div>`;
+    };
+
+    document.getElementById("btn-toggle-gif").onclick = () => {
+      const area = document.getElementById("picker-area"); area.classList.toggle("hidden");
+      const list = ["10002494", "3o7aD2d7hy9ktXNDP2", "l0MYt5jPR6QX5pnqM", "26u4cqiYI30juCOGY", "xT9IgG50Fb7Mi0prBC", "l3q2K5jinAlChoCLS"];
+      area.innerHTML = `<div class="gif-grid">${list.map(id => { const u = "https://media." + "giphy" + ".com/media/" + id + "/200.gif"; return `<img src="${u}" onclick="sendGif('${u}')">`; }).join("")}</div>`;
+    };
+
+    window.sendGif = async (gifUrl) => {
+      if (!activeChatId) return;
+      document.getElementById("picker-area").classList.add("hidden");
+      const roomId = [currentUser.uid, activeChatId].sort().join("_");
+      await db.collection("chats").doc(roomId).collection("messages").add({ sender_id: currentUser.uid, gif: gifUrl, created_at: Date.now() });
+    };
+
+    document.getElementById("btn-send").onclick = async () => {
       const input = document.getElementById("msg-input"), content = input.value.trim();
       if (!content || !activeChatId) return;
       input.value = "";
@@ -490,9 +608,7 @@
       await db.collection("chats").doc(roomId).collection("messages").add({ sender_id: currentUser.uid, content, created_at: Date.now() });
     };
 
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/sw.js');
-    }
+    if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js'); }
   </script>
 </body>
 </html>
