@@ -11,7 +11,8 @@
   "description": "Reseau social pour se faire des amis et partager des photos",
   "icons": [
     {
-      "src": "https://cloudinary.com",
+      "src": "file_000000004b38820b8a3e3e99c3fed9bd.png
+      ",
       "sizes": "512x512",
       "type": "image/png"
     }
