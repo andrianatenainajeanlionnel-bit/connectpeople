@@ -11,38 +11,44 @@
     });
   </script>
   <style>
-    :root { --fb: #1877f2; --fb-dark: #166fe5; --bg: #f0f2f5; --card: #ffffff; --text: #050505; --muted: #65676b; --border: #ced0d4; }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+    :root { --fb: #1877f2; --bg: #f0f2f5; --card: #ffffff; --text: #050505; --muted: #65676b; --border: #ced0d4; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
     body { background: var(--bg); color: var(--text); padding-bottom: 76px; overflow-x: hidden; }
     .hidden { display: none !important; }
 
-    /* Animations */
     @keyframes heartbeat { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.28); } 30% { transform: scale(1); } 45% { transform: scale(1.22); } 70% { transform: scale(1); } }
     @keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.38); } 100% { transform: scale(1); } }
     @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
     .anim { animation: fadeUp 0.22s ease; }
     .like-pop { animation: pop 0.35s ease; color: #e41e3f !important; }
 
-    /* Écran de chargement battement de coeur */
-    #loader-overlay { position: fixed; inset: 0; background: rgba(255,255,255,0.88); backdrop-filter: blur(4px); z-index: 999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+    #loader-overlay { position: fixed; inset: 0; background: rgba(255,255,255,0.88); backdrop-filter: blur(4px); z-index: 999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
     .heart-loader { font-size: 54px; animation: heartbeat 1.2s infinite ease-in-out; }
     .loader-txt { font-size: 14px; font-weight: 600; color: var(--muted); }
 
-    /* Header Facebook */
     header { background: #fff; padding: 11px 16px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 4px rgba(0,0,0,0.08); position: sticky; top: 0; z-index: 20; }
     .logo { font-size: 24px; font-weight: 800; color: var(--fb); letter-spacing: -0.8px; }
-    .head-actions { display: flex; gap: 8px; }
     .icon-circle { width: 36px; height: 36px; border-radius: 50%; background: #e4e6eb; border: none; font-size: 17px; display: flex; align-items: center; justify-content: center; }
 
     .container { max-width: 560px; margin: 10px auto; padding: 0 10px; }
     .card { background: #fff; border-radius: 12px; margin-bottom: 10px; box-shadow: 0 1px 2px rgba(0,0,0,0.1); overflow: hidden; }
     .pad { padding: 14px; }
     input, select { width: 100%; padding: 11px 13px; margin-bottom: 9px; border: 1px solid var(--border); border-radius: 8px; font-size: 15px; background: #f5f6f7; outline: none; }
-    input:focus { border-color: var(--fb); background: #fff; }
     .btn { background: var(--fb); color: #fff; border: none; padding: 11px; border-radius: 8px; font-weight: 700; width: 100%; font-size: 15px; }
     .btn-sm { width: auto; padding: 7px 14px; font-size: 13px; border-radius: 6px; }
     .btn-gray { background: #e4e6eb; color: #050505; border: none; padding: 8px 14px; border-radius: 6px; font-weight: 600; font-size: 13px; }
     .btn-red { background: #fee2e2; color: #dc2626; border: none; padding: 10px; border-radius: 8px; font-weight: 700; width: 100%; font-size: 14px; }
+
+    /* Barre de Stories dans Personnes */
+    .stories-bar { display: flex; gap: 10px; overflow-x: auto; padding: 6px 2px 12px; margin-bottom: 8px; scrollbar-width: none; }
+    .stories-bar::-webkit-scrollbar { display: none; }
+    .story-card { width: 96px; height: 150px; border-radius: 14px; background: #222; flex-shrink: 0; position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; padding: 8px; color: #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
+    .story-card img, .story-card video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.85; }
+    .story-ring { width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--fb); background: var(--fb); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; z-index: 2; overflow: hidden; }
+    .story-ring img { position: static; width: 100%; height: 100%; opacity: 1; }
+    .story-name { font-size: 11px; font-weight: 700; z-index: 2; text-shadow: 0 1px 3px rgba(0,0,0,0.8); line-height: 1.2; }
+    #story-viewer { position: fixed; inset: 0; background: #000; z-index: 1000; display: flex; flex-direction: column; justify-content: space-between; color: #fff; }
+    #story-viewer img, #story-viewer video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 
     /* Profil style Facebook */
     .cover-box { height: 165px; background: linear-gradient(135deg, #1877f2, #00c6ff); position: relative; }
@@ -52,7 +58,7 @@
     .mini-av { width: 50px; height: 50px; border-radius: 50%; background: var(--fb); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 19px; margin-right: 12px; flex-shrink: 0; overflow: hidden; }
     .mini-av img { width: 100%; height: 100%; object-fit: cover; }
 
-    /* Publications Facebook */
+    /* Publications & Chat */
     .post-head { display: flex; align-items: center; padding: 12px 14px 8px; }
     .post-media { width: 100%; max-height: 440px; object-fit: cover; background: #000; display: block; }
     .post-stats { padding: 8px 14px; font-size: 13px; color: var(--muted); display: flex; justify-content: space-between; border-bottom: 1px solid #e4e6eb; }
@@ -60,8 +66,6 @@
     .act-btn { flex: 1; background: none; border: none; padding: 10px 4px; font-size: 13px; font-weight: 600; color: var(--muted); display: flex; align-items: center; justify-content: center; gap: 5px; }
     .cmt-zone { padding: 10px 14px; background: #f9fafb; }
     .cmt-item { font-size: 13px; background: #eff2f5; padding: 7px 11px; border-radius: 12px; margin-bottom: 6px; }
-
-    /* Messenger Chat */
     .messages { height: 52vh; overflow-y: auto; padding: 10px; background: #f0f2f5; border-radius: 12px; margin-bottom: 8px; display: flex; flex-direction: column; gap: 8px; }
     .msg { padding: 9px 13px; border-radius: 18px; max-width: 78%; font-size: 14px; word-wrap: break-word; }
     .msg.sent { background: #0084ff; color: #fff; align-self: flex-end; }
@@ -71,8 +75,6 @@
     .emoji-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; font-size: 22px; text-align: center; }
     .gif-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .gif-grid img { width: 100%; height: 70px; object-fit: cover; border-radius: 8px; }
-
-    /* Barre inférieure 5 onglets */
     .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid #e4e6eb; display: flex; padding: 6px 0 10px; z-index: 30; }
     .nav-btn { flex: 1; background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--muted); font-size: 10px; font-weight: 600; }
     .nav-btn span.i { font-size: 20px; }
@@ -80,19 +82,27 @@
   </style>
 </head>
 <body>
-  <!-- BATTEMENT DE COEUR LORS DU CHARGEMENT / CONNEXION LENTE -->
   <div id="loader-overlay" class="hidden">
     <div class="heart-loader">❤️</div>
     <div class="loader-txt" id="loader-text">Chargement en cours...</div>
   </div>
 
-  <!-- ÉCRAN DE CONNEXION FACEBOOK -->
+  <!-- LECTEUR PLEIN ÉCRAN DES STORIES -->
+  <div id="story-viewer" class="hidden">
+    <div id="story-media-wrap"></div>
+    <div style="position:relative; z-index:5; display:flex; justify-content:space-between; align-items:center; padding:16px; background:linear-gradient(to bottom, rgba(0,0,0,0.7), transparent);">
+      <strong id="story-author-name" style="font-size:15px;">Story</strong>
+      <button id="btn-close-story" style="background:rgba(255,255,255,0.2); color:#fff; border:none; width:34px; height:34px; border-radius:50%; font-size:18px;">✕</button>
+    </div>
+    <div id="story-caption-txt" style="position:relative; z-index:5; padding:20px; text-align:center; background:linear-gradient(to top, rgba(0,0,0,0.8), transparent); font-size:15px;"></div>
+  </div>
+
   <div id="auth-screen" class="container anim" style="margin-top: 30px;">
     <div class="card pad" style="padding: 22px;">
       <div class="logo" style="font-size: 30px; text-align:center; margin-bottom:6px;">facebook</div>
       <p style="color:var(--muted); font-size:13px; text-align:center; margin-bottom:18px;">ConnectPeople • Retrouvez vos amis et discutez</p>
-      <input type="text" id="auth-name" placeholder="Nom complet (pour l'inscription)">
-      <input type="text" id="auth-bio" placeholder="Ville ou bio courte (pour l'inscription)">
+      <input type="text" id="auth-name" placeholder="Nom complet (inscription)">
+      <input type="text" id="auth-bio" placeholder="Ville ou bio courte (inscription)">
       <input type="email" id="auth-email" placeholder="Adresse e-mail">
       <input type="password" id="auth-pass" placeholder="Mot de passe (6 caractères min.)">
       <button class="btn" id="btn-login" style="margin-bottom:10px;">Se connecter</button>
@@ -100,17 +110,14 @@
     </div>
   </div>
 
-  <!-- APPLICATION PRINCIPALE -->
   <div id="app-screen" class="hidden">
     <header>
       <div class="logo" id="nav-logo">ConnectPeople</div>
-      <div class="head-actions">
-        <button class="icon-circle" id="btn-open-settings" title="Paramètres">⚙️</button>
-      </div>
+      <button class="icon-circle" id="btn-open-settings" title="Paramètres">⚙️</button>
     </header>
 
     <div class="container">
-      <!-- 1. MESSAGES (OUVERT PAR DÉFAUT AU LANCEMENT) -->
+      <!-- 1. MESSAGES (OUVERT EN PREMIER) -->
       <div id="view-messages" class="anim">
         <h3 style="margin-bottom:10px; font-size:19px;">Discussions</h3>
         <div id="chats-list"></div>
@@ -131,10 +138,12 @@
         </div>
       </div>
 
-      <!-- 2. PERSONNES & SUGGESTIONS (SANS AUCUNE PUBLICATION) -->
+      <!-- 2. PERSONNES + STORIES + SUGGESTIONS -->
       <div id="view-people" class="hidden anim">
+        <input type="file" id="story-file" accept="image/*,video/*" class="hidden">
+        <div class="stories-bar" id="stories-container"></div>
         <input type="text" id="search-box" placeholder="🔍 Rechercher une personne...">
-        <h4 style="margin: 6px 0 10px; font-size:15px; color:var(--muted);">Personnes que vous connaissez peut-être</h4>
+        <h4 style="margin: 6px 0 10px; font-size:15px; color:var(--muted);">Suggestions d'amis</h4>
         <div id="people-container"></div>
       </div>
 
@@ -159,7 +168,6 @@
       <div id="view-profile" class="hidden anim">
         <button class="btn-gray" id="btn-back-profile" style="margin-bottom:10px;">← Retour</button>
         <div class="card" id="profile-fb-header"></div>
-
         <div id="upload-box" class="card pad hidden">
           <h4 style="margin-bottom:8px; font-size:15px;">Exprimez-vous</h4>
           <input type="file" id="post-file" accept="image/*,video/*">
@@ -171,52 +179,43 @@
           </select>
           <button class="btn" id="btn-upload">Publier</button>
         </div>
-
         <div id="profile-posts-container"></div>
       </div>
 
-      <!-- 6. PARAMÈTRES COMPLETS STYLE FACEBOOK -->
+      <!-- 6. PARAMÈTRES COMPLETS -->
       <div id="view-settings" class="hidden anim">
         <button class="btn-gray" id="btn-back-settings" style="margin-bottom:10px;">← Retour</button>
-        <h3 style="margin-bottom:12px; font-size:19px;">Paramètres et confidentialité</h3>
-
+        <h3 style="margin-bottom:12px; font-size:19px;">Paramètres</h3>
         <div class="card pad">
           <h4 style="margin-bottom:8px; font-size:15px;">Informations personnelles</h4>
           <input type="text" id="set-name" placeholder="Votre nom complet">
           <input type="text" id="set-bio" placeholder="Votre ville ou bio">
-          <button class="btn" id="btn-save-info">Enregistrer les modifications</button>
+          <button class="btn" id="btn-save-info">Enregistrer</button>
         </div>
-
         <div class="card pad">
           <h4 style="margin-bottom:8px; font-size:15px;">Photos de profil et couverture</h4>
-          <label style="font-size:12px; color:var(--muted);">Nouvelle photo de profil :</label>
+          <label style="font-size:12px; color:var(--muted);">Photo de profil :</label>
           <input type="file" id="avatar-file" accept="image/*">
-          <button class="btn-gray" id="btn-avatar" style="width:100%; margin-bottom:10px;">Mettre à jour la photo de profil</button>
-
-          <label style="font-size:12px; color:var(--muted);">Nouvelle photo de couverture :</label>
+          <button class="btn-gray" id="btn-avatar" style="width:100%; margin-bottom:10px;">Changer photo de profil</button>
+          <label style="font-size:12px; color:var(--muted);">Photo de couverture :</label>
           <input type="file" id="cover-file" accept="image/*">
-          <button class="btn-gray" id="btn-cover" style="width:100%;">Mettre à jour la couverture</button>
+          <button class="btn-gray" id="btn-cover" style="width:100%;">Changer couverture</button>
         </div>
-
         <div class="card pad">
-          <h4 style="margin-bottom:8px; font-size:15px;">Confidentialité du profil</h4>
-          <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">Lorsque votre profil est verrouillé, seuls vos amis peuvent voir votre photo de profil et vos publications.</p>
-          <button class="btn-gray" id="btn-lock-toggle" style="width:100%; background:#e7f3ff; color:var(--fb);">🔒 Activer / Désactiver le verrouillage</button>
+          <h4 style="margin-bottom:8px; font-size:15px;">Confidentialité</h4>
+          <button class="btn-gray" id="btn-lock-toggle" style="width:100%; background:#e7f3ff; color:var(--fb);">🔒 Verrouiller / Déverrouiller mon profil</button>
         </div>
-
         <div class="card pad">
-          <h4 style="margin-bottom:8px; font-size:15px;">Sécurité et connexion</h4>
+          <h4 style="margin-bottom:8px; font-size:15px;">Sécurité</h4>
           <input type="password" id="set-new-pass" placeholder="Nouveau mot de passe (6 car. min.)">
           <button class="btn-gray" id="btn-change-pass" style="width:100%;">Changer le mot de passe</button>
         </div>
-
         <div class="card pad">
           <button class="btn-red" id="btn-logout">Se déconnecter</button>
         </div>
       </div>
     </div>
 
-    <!-- BARRE INFÉRIEURE (MESSAGES EN PREMIER) -->
     <nav class="bottom-nav">
       <button class="nav-btn active" id="tab-messages"><span class="i">💬</span><span>Messages</span></button>
       <button class="nav-btn" id="tab-people"><span class="i">👥</span><span>Personnes</span></button>
@@ -238,7 +237,7 @@
     firebase.initializeApp(firebaseConfig);
     const auth = firebase.auth(), db = firebase.firestore();
     const CLOUD_NAME = "fnv8useb", UPLOAD_PRESET = "connectpeople";
-    let currentUser = null, myProfile = {}, activeChatId = null, unsubChat = null;
+    let currentUser = null, myProfile = { full_name: "Utilisateur", bio: "" }, activeChatId = null, unsubChat = null;
 
     const EMOJIS = ["😀","😂","😍","🥰","😎","😭","😡","👍","👎","❤️","🔥","🎉","🙏","👏","🤝","💪","🥳","🤔","😱","😴","🤩","💯","✨","🌹","🎂","🎶","📸","🎬","⚽","🇲🇬"];
 
@@ -251,12 +250,13 @@
     function avHtml(p, isLocked = false, big = false) {
       const cls = big ? "pfp-wrap" : "mini-av";
       if (isLocked) return `<div class="${cls}">🔒</div>`;
-      if (p.avatar_url) return `<div class="${cls}"><img src="${p.avatar_url}"></div>`;
-      return `<div class="${cls}">${(p.full_name || "U").charAt(0).toUpperCase()}</div>`;
+      if (p && p.avatar_url) return `<div class="${cls}"><img src="${p.avatar_url}"></div>`;
+      const letter = (p && p.full_name) ? p.full_name.charAt(0).toUpperCase() : "U";
+      return `<div class="${cls}">${letter}</div>`;
     }
 
     async function uploadMedia(file, type = "auto") {
-      setLoading(true, "Envoi du fichier en cours...");
+      setLoading(true, "Envoi en cours...");
       try {
         const fd = new FormData();
         fd.append("file", file);
@@ -273,10 +273,12 @@
 
     auth.onAuthStateChanged(async (user) => {
       if (user) {
-        setLoading(true, "Connexion à votre espace...");
+        setLoading(true, "Connexion...");
         currentUser = user;
-        const snap = await db.collection("profiles").doc(user.uid).get();
-        myProfile = snap.data() || { full_name: "Utilisateur", bio: "" };
+        try {
+          const snap = await db.collection("profiles").doc(user.uid).get();
+          if (snap.exists) myProfile = snap.data();
+        } catch (e) {}
         document.getElementById("auth-screen").classList.add("hidden");
         document.getElementById("app-screen").classList.remove("hidden");
         setLoading(false);
@@ -291,13 +293,13 @@
     document.getElementById("btn-signup").onclick = async () => {
       const name = document.getElementById("auth-name").value.trim(), bio = document.getElementById("auth-bio").value.trim() || "Membre ConnectPeople", email = document.getElementById("auth-email").value.trim(), pass = document.getElementById("auth-pass").value;
       if (!name || !email || pass.length < 6) return alert("Nom, e-mail et mot de passe (6 car. min.) requis.");
-      setLoading(true, "Création de votre compte...");
+      setLoading(true, "Création du compte...");
       try { const cred = await auth.createUserWithEmailAndPassword(email, pass); await db.collection("profiles").doc(cred.user.uid).set({ full_name: name, bio, locked: false, created_at: Date.now() }); }
       catch (e) { alert("Erreur : " + e.message); } finally { setLoading(false); }
     };
 
     document.getElementById("btn-login").onclick = async () => {
-      setLoading(true, "Connexion en cours...");
+      setLoading(true, "Connexion...");
       try { await auth.signInWithEmailAndPassword(document.getElementById("auth-email").value.trim(), document.getElementById("auth-pass").value); }
       catch (e) { alert("Erreur : " + e.message); } finally { setLoading(false); }
     };
@@ -314,6 +316,7 @@
     document.getElementById("btn-back-chat").onclick = () => switchTab("messages");
     document.getElementById("btn-back-settings").onclick = () => openProfile(currentUser.uid);
     document.getElementById("search-box").oninput = () => loadPeople();
+    document.getElementById("btn-close-story").onclick = () => { document.getElementById("story-viewer").classList.add("hidden"); document.getElementById("story-media-wrap").innerHTML = ""; };
 
     function switchTab(tab) {
       if (unsubChat) { unsubChat(); unsubChat = null; }
@@ -321,17 +324,48 @@
       ["tab-messages", "tab-people", "tab-videos", "tab-requests", "tab-me"].forEach(id => document.getElementById(id).classList.remove("active"));
       if (tab === "messages") { document.getElementById("view-messages").classList.remove("hidden"); document.getElementById("tab-messages").classList.add("active"); loadChatList(); }
       else if (tab === "chat") { document.getElementById("view-chat").classList.remove("hidden"); document.getElementById("tab-messages").classList.add("active"); }
-      else if (tab === "people") { document.getElementById("view-people").classList.remove("hidden"); document.getElementById("tab-people").classList.add("active"); loadPeople(); }
+      else if (tab === "people") { document.getElementById("view-people").classList.remove("hidden"); document.getElementById("tab-people").classList.add("active"); loadStories(); loadPeople(); }
       else if (tab === "videos") { document.getElementById("view-videos").classList.remove("hidden"); document.getElementById("tab-videos").classList.add("active"); loadVideos(); }
       else if (tab === "requests") { document.getElementById("view-requests").classList.remove("hidden"); document.getElementById("tab-requests").classList.add("active"); loadRequests(); }
       else if (tab === "profile") { document.getElementById("view-profile").classList.remove("hidden"); }
       else if (tab === "settings") { document.getElementById("view-settings").classList.remove("hidden"); }
     }
 
-    async function loadPeople() {
+    async function loadStories() {
+      const bar = document.getElementById("stories-container");
+      bar.innerHTML = `<div class="story-card" id="btn-add-story" style="background:linear-gradient(135deg,#1877f2,#42b72a); justify-content:center; align-items:center; text-align:center;"><div style="font-size:28px; background:#fff; color:#1877f2; width:38px; height:38px; border-radius:50%; line-height:38px; margin-bottom:6px; font-weight:bold;">+</div><span class="story-name">Créer une story</span></div>`;
+      document.getElementById("btn-add-story").onclick = () => document.getElementById("story-file").click();
+      const cutoff = Date.now() - 86400000;
+      const snap = await db.collection("stories").where("created_at", ">", cutoff).get();
+      snap.forEach(d => {
+        const s = d.data();
+        const card = document.createElement("div"); card.className = "story-card";
+        const bg = s.kind === "video" ? `<video src="${s.media_url}" muted></video>` : `<img src="${s.media_url}">`;
+        card.innerHTML = `${bg}<div class="story-ring">${s.avatar ? `<img src="${s.avatar}">` : (s.author_name || "U")[0]}</div><span class="story-name">${s.author_name}</span>`;
+        card.onclick = () => {
+          document.getElementById("story-author-name").innerText = s.author_name;
+          document.getElementById("story-caption-txt").innerText = s.caption || "";
+          document.getElementById("story-media-wrap").innerHTML = s.kind === "video" ? `<video src="${s.media_url}" autoplay controls playsinline></video>` : `<img src="${s.media_url}">`;
+          document.getElementById("story-viewer").classList.remove("hidden");
+        };
+        bar.appendChild(card);
+      });
+    }
+
+    document.getElementById("story-file").onchange = async (e) => {
+      const f = e.target.files.item(0);
+      if (!f) return;
+      const caption = prompt("Ajouter un petit texte sur votre story (facultatif) :") || "";
+      try {
+        const res = await uploadMedia(f, "auto");
+        await db.collection("stories").add({ user_id: currentUser.uid, author_name: myProfile.full_name || "Membre", avatar: myProfile.avatar_url || "", media_url: res.url, kind: res.kind, caption, created_at: Date.now() });
+        loadStories();
+      } catch (err) { alert("Erreur story : " + err.message); }
+      e.target.value = "";
+    };
+          async function loadPeople() {
       const q = document.getElementById("search-box").value.toLowerCase();
       const box = document.getElementById("people-container");
-      if (!box.innerHTML) setLoading(true);
       try {
         const pSnap = await db.collection("profiles").get(), fSnap = await db.collection("friendships").get(), rels = new Array();
         fSnap.forEach(d => rels.push({ id: d.id, ...d.data() }));
@@ -339,7 +373,7 @@
         pSnap.forEach(doc => {
           if (doc.id === currentUser.uid) return;
           const p = { id: doc.id, ...doc.data() };
-          if (!p.full_name.toLowerCase().includes(q) && !p.bio.toLowerCase().includes(q)) return;
+          if (!p.full_name.toLowerCase().includes(q) && !(p.bio || "").toLowerCase().includes(q)) return;
           const rel = rels.find(r => (r.sender_id === currentUser.uid && r.receiver_id === p.id) || (r.receiver_id === currentUser.uid && r.sender_id === p.id));
           const isFriend = rel && rel.status === "accepted";
           let btn = `<button class="btn btn-sm add-btn">+ Ajouter</button>`;
@@ -349,16 +383,17 @@
             else btn = `<button class="btn btn-sm acc-btn">Accepter</button>`;
           }
           const card = document.createElement("div"); card.className = "card pad";
-          card.innerHTML = `<div style="display:flex; align-items:center; justify-content:space-between;"><div class="p-click" style="display:flex; align-items:center; flex:1;">${avHtml(p, p.locked && !isFriend)}<div><strong style="font-size:15px;">${p.full_name} ${p.locked ? '🔒' : ''}</strong><p style="font-size:12px; color:var(--muted);">${p.bio}</p></div></div><div style="display:flex; gap:6px; align-items:center;">${btn}<button class="btn-gray c-btn">💬</button></div></div>`;
+          card.innerHTML = `<div style="display:flex; align-items:center; justify-content:space-between;"><div class="p-click" style="display:flex; align-items:center; flex:1;">${avHtml(p, p.locked && !isFriend)}<div><strong style="font-size:15px;">${p.full_name} ${p.locked ? '🔒' : ''}</strong><p style="font-size:12px; color:var(--muted);">${p.bio || ''}</p></div></div><div style="display:flex; gap:6px; align-items:center;">${btn}<button class="btn-gray c-btn">💬</button></div></div>`;
           card.querySelector(".p-click").onclick = () => openProfile(p.id);
           card.querySelector(".c-btn").onclick = () => openChat(p.id, p.full_name);
           if (card.querySelector(".add-btn")) card.querySelector(".add-btn").onclick = async () => { await db.collection("friendships").add({ sender_id: currentUser.uid, receiver_id: p.id, status: "pending" }); loadPeople(); };
           if (card.querySelector(".acc-btn")) card.querySelector(".acc-btn").onclick = async () => { await db.collection("friendships").doc(rel.id).update({ status: "accepted" }); loadPeople(); };
           box.appendChild(card);
         });
-      } finally { setLoading(false); }
+      } catch (e) {}
     }
-          async function loadRequests() {
+
+    async function loadRequests() {
       setLoading(true);
       try {
         const snap = await db.collection("friendships").where("receiver_id", "==", currentUser.uid).where("status", "==", "pending").get();
@@ -367,7 +402,7 @@
         for (const reqDoc of snap.docs) {
           const req = reqDoc.data(), sSnap = await db.collection("profiles").doc(req.sender_id).get(), sender = sSnap.data();
           const card = document.createElement("div"); card.className = "card pad";
-          card.innerHTML = `<div style="display:flex; align-items:center; justify-content:space-between;"><div style="display:flex; align-items:center;">${avHtml(sender)}<div><strong>${sender.full_name}</strong><p style="font-size:12px; color:var(--muted);">${sender.bio}</p></div></div><div style="display:flex; gap:6px;"><button class="btn btn-sm ok-btn">Accepter</button><button class="btn-gray no-btn">Refuser</button></div></div>`;
+          card.innerHTML = `<div style="display:flex; align-items:center; justify-content:space-between;"><div style="display:flex; align-items:center;">${avHtml(sender)}<div><strong>${sender.full_name}</strong><p style="font-size:12px; color:var(--muted);">${sender.bio || ''}</p></div></div><div style="display:flex; gap:6px;"><button class="btn btn-sm ok-btn">Accepter</button><button class="btn-gray no-btn">Refuser</button></div></div>`;
           card.querySelector(".ok-btn").onclick = async () => { await db.collection("friendships").doc(reqDoc.id).update({ status: "accepted" }); loadRequests(); };
           card.querySelector(".no-btn").onclick = async () => { await db.collection("friendships").doc(reqDoc.id).delete(); loadRequests(); };
           box.appendChild(card);
@@ -376,93 +411,39 @@
     }
 
     function renderFbPost(postId, p, author, container, refreshFn) {
-      const likes = p.likes || new Array(), isLiked = likes.includes(currentUser.uid);
-      const cmts = p.comments || new Array();
+      const likes = p.likes || new Array(), isLiked = likes.includes(currentUser.uid), cmts = p.comments || new Array();
       const icons = { public: "🌍", friends: "👥", private: "🔒" };
       const src = p.media_url || p.image_url || "";
-      const mediaHtml = !src ? "" : (p.kind === "video"
-        ? `<video class="post-media" src="${src}" controls playsinline></video>`
-        : `<img class="post-media" src="${src}">`);
-
+      const mediaHtml = !src ? "" : (p.kind === "video" ? `<video class="post-media" src="${src}" controls playsinline></video>` : `<img class="post-media" src="${src}">`);
       const card = document.createElement("div"); card.className = "card anim";
-      card.innerHTML = `
-        <div class="post-head">
-          ${avHtml(author)}
-          <div><strong style="font-size:14px;">${author.full_name}</strong><div style="font-size:11px; color:var(--muted);">${icons[p.privacy || 'public']} Publication</div></div>
-        </div>
-        ${p.caption ? `<p style="padding:0 14px 10px; font-size:14px;">${p.caption}</p>` : ""}
-        ${mediaHtml}
-        <div class="post-stats"><span>❤️ ${likes.length} J'aime</span><span>${cmts.length} commentaires</span></div>
-        <div class="post-actions">
-          <button class="act-btn like-btn ${isLiked ? 'like-pop' : ''}">${isLiked ? '❤️ Aimé' : '🤍 J’aime'}</button>
-          <button class="act-btn cmt-toggle">💬 Commenter</button>
-          <button class="act-btn share-btn">↗️ Partager</button>
-        </div>
-        <div class="cmt-zone hidden">
-          <div class="cmt-list">${cmts.map(c => `<div class="cmt-item"><strong>${c.name} :</strong> ${c.text}</div>`).join("")}</div>
-          <div style="display:flex; gap:6px; margin-top:6px;">
-            <input type="text" class="cmt-in" placeholder="Écrire un commentaire..." style="margin:0; padding:8px 11px;">
-            <button class="btn btn-sm cmt-send">➤</button>
-          </div>
-        </div>`;
-
-      card.querySelector(".like-btn").onclick = async () => {
-        const nextLikes = isLiked ? likes.filter(id => id !== currentUser.uid) : [...likes, currentUser.uid];
-        await db.collection("posts").doc(postId).update({ likes: nextLikes });
-        refreshFn();
-      };
+      card.innerHTML = `<div class="post-head">${avHtml(author)}<div><strong style="font-size:14px;">${author.full_name}</strong><div style="font-size:11px; color:var(--muted);">${icons[p.privacy || 'public']} Publication</div></div></div>${p.caption ? `<p style="padding:0 14px 10px; font-size:14px;">${p.caption}</p>` : ""}${mediaHtml}<div class="post-stats"><span>❤️ ${likes.length} J'aime</span><span>${cmts.length} commentaires</span></div><div class="post-actions"><button class="act-btn like-btn ${isLiked ? 'like-pop' : ''}">${isLiked ? '❤️ Aimé' : '🤍 J’aime'}</button><button class="act-btn cmt-toggle">💬 Commenter</button><button class="act-btn share-btn">↗️ Partager</button></div><div class="cmt-zone hidden"><div class="cmt-list">${cmts.map(c => `<div class="cmt-item"><strong>${c.name} :</strong> ${c.text}</div>`).join("")}</div><div style="display:flex; gap:6px; margin-top:6px;"><input type="text" class="cmt-in" placeholder="Écrire un commentaire..." style="margin:0; padding:8px 11px;"><button class="btn btn-sm cmt-send">➤</button></div></div>`;
+      card.querySelector(".like-btn").onclick = async () => { const next = isLiked ? likes.filter(id => id !== currentUser.uid) : [...likes, currentUser.uid]; await db.collection("posts").doc(postId).update({ likes: next }); refreshFn(); };
       card.querySelector(".cmt-toggle").onclick = () => card.querySelector(".cmt-zone").classList.toggle("hidden");
-      card.querySelector(".cmt-send").onclick = async () => {
-        const txt = card.querySelector(".cmt-in").value.trim();
-        if (!txt) return;
-        const nextCmts = [...cmts, { name: myProfile.full_name, text: txt }];
-        await db.collection("posts").doc(postId).update({ comments: nextCmts });
-        refreshFn();
-      };
-      card.querySelector(".share-btn").onclick = () => {
-        const shareTxt = `Regarde la publication de ${author.full_name} sur ConnectPeople : ${window.location.href}`;
-        if (navigator.share) navigator.share({ title: "ConnectPeople", text: shareTxt });
-        else { navigator.clipboard.writeText(shareTxt); alert("Lien copié pour le partage !"); }
-      };
+      card.querySelector(".cmt-send").onclick = async () => { const txt = card.querySelector(".cmt-in").value.trim(); if (!txt) return; await db.collection("posts").doc(postId).update({ comments: [...cmts, { name: myProfile.full_name, text: txt }] }); refreshFn(); };
+      card.querySelector(".share-btn").onclick = () => { const t = `Publication de ${author.full_name} sur ConnectPeople : ${window.location.href}`; if (navigator.share) navigator.share({ title: "ConnectPeople", text: t }); else { navigator.clipboard.writeText(t); alert("Lien copié !"); } };
       container.appendChild(card);
     }
-
-    async function openProfile(userId) {
-      switchTab("profile");
-      setLoading(true);
+          async function openProfile(userId) {
+      switchTab("profile"); setLoading(true);
       try {
         const isMe = userId === currentUser.uid;
         if (isMe) document.getElementById("tab-me").classList.add("active");
-        const pSnap = await db.collection("profiles").doc(userId).get(), profile = pSnap.data();
+        const pSnap = await db.collection("profiles").doc(userId).get(), profile = pSnap.exists ? pSnap.data() : { full_name: "Membre", bio: "" };
         const fSnap = await db.collection("friendships").where("status", "==", "accepted").get();
         let isFriend = false;
         fSnap.forEach(d => { const r = d.data(); if ((r.sender_id === currentUser.uid && r.receiver_id === userId) || (r.receiver_id === currentUser.uid && r.sender_id === userId)) isFriend = true; });
-
-        const hidePrivateProfile = profile.locked && !isMe && !isFriend;
+        const lockedView = profile.locked && !isMe && !isFriend;
         document.getElementById("upload-box").classList.toggle("hidden", !isMe);
-
-        const coverHtml = (!hidePrivateProfile && profile.cover_url) ? `<img src="${profile.cover_url}">` : "";
-        document.getElementById("profile-fb-header").innerHTML = `
-          <div class="cover-box">${coverHtml}</div>
-          ${avHtml(profile, hidePrivateProfile, true)}
-          <div class="pad" style="padding-top:4px;">
-            <h2 style="font-size:20px;">${profile.full_name} ${profile.locked ? '🔒' : ''}</h2>
-            <p style="color:var(--muted); font-size:13px; margin:4px 0 12px;">${profile.bio}</p>
-            ${hidePrivateProfile ? `<p style="background:#f0f2f5; padding:10px; border-radius:10px; font-size:13px; color:var(--muted);">🔒 Ce profil est verrouillé. Devenez amis pour voir sa photo de profil et ses publications.</p>` : ""}
-            ${!isMe ? `<button class="btn btn-sm" id="prof-chat-btn">💬 Envoyer un message</button>` : `<button class="btn-gray" id="prof-edit-btn">⚙️ Modifier le profil</button>`}
-          </div>`;
+        const coverHtml = (!lockedView && profile.cover_url) ? `<img src="${profile.cover_url}">` : "";
+        document.getElementById("profile-fb-header").innerHTML = `<div class="cover-box">${coverHtml}</div>${avHtml(profile, lockedView, true)}<div class="pad" style="padding-top:4px;"><h2 style="font-size:20px;">${profile.full_name} ${profile.locked ? '🔒' : ''}</h2><p style="color:var(--muted); font-size:13px; margin:4px 0 12px;">${profile.bio || ''}</p>${lockedView ? `<p style="background:#f0f2f5; padding:10px; border-radius:10px; font-size:13px; color:var(--muted);">🔒 Profil verrouillé. Devenez amis pour voir ses photos.</p>` : ""}${!isMe ? `<button class="btn btn-sm" id="prof-chat-btn">💬 Envoyer un message</button>` : `<button class="btn-gray" id="prof-edit-btn">⚙️ Paramètres du profil</button>`}</div>`;
         if (!isMe) document.getElementById("prof-chat-btn").onclick = () => openChat(userId, profile.full_name);
         else document.getElementById("prof-edit-btn").onclick = () => openSettings();
-
-        const postsBox = document.getElementById("profile-posts-container");
-        postsBox.innerHTML = "";
-        if (hidePrivateProfile) return;
-
+        const postsBox = document.getElementById("profile-posts-container"); postsBox.innerHTML = "";
+        if (lockedView) return;
         const postsSnap = await db.collection("posts").where("user_id", "==", userId).get(), all = new Array();
         postsSnap.forEach(d => all.push({ id: d.id, ...d.data() }));
         all.sort((a, b) => b.created_at - a.created_at);
         const vis = all.filter(p => isMe || p.privacy === "public" || (p.privacy === "friends" && isFriend));
-
         if (!vis.length) { postsBox.innerHTML = `<p style="color:var(--muted); text-align:center; padding:15px;">Aucune publication visible.</p>`; return; }
         vis.forEach(p => renderFbPost(p.id, p, profile, postsBox, () => openProfile(userId)));
       } finally { setLoading(false); }
@@ -470,148 +451,38 @@
 
     async function openSettings() {
       switchTab("settings");
-      const snap = await db.collection("profiles").doc(currentUser.uid).get();
-      const d = snap.data() || {};
-      document.getElementById("set-name").value = d.full_name || "";
-      document.getElementById("set-bio").value = d.bio || "";
+      const snap = await db.collection("profiles").doc(currentUser.uid).get(), d = snap.data() || {};
+      document.getElementById("set-name").value = d.full_name || ""; document.getElementById("set-bio").value = d.bio || "";
     }
 
-    document.getElementById("btn-save-info").onclick = async () => {
-      const name = document.getElementById("set-name").value.trim(), bio = document.getElementById("set-bio").value.trim();
-      if (!name) return alert("Le nom ne peut pas être vide.");
-      setLoading(true, "Enregistrement...");
-      await db.collection("profiles").doc(currentUser.uid).update({ full_name: name, bio });
-      myProfile.full_name = name; myProfile.bio = bio;
-      setLoading(false);
-      alert("Informations mises à jour !");
-    };
-
-    document.getElementById("btn-avatar").onclick = async () => {
-      const f = document.getElementById("avatar-file").files.item(0);
-      if (!f) return alert("Choisissez une image.");
-      const res = await uploadMedia(f, "image");
-      await db.collection("profiles").doc(currentUser.uid).update({ avatar_url: res.url });
-      alert("Photo de profil mise à jour !");
-      openProfile(currentUser.uid);
-    };
-
-    document.getElementById("btn-cover").onclick = async () => {
-      const f = document.getElementById("cover-file").files.item(0);
-      if (!f) return alert("Choisissez une image de couverture.");
-      const res = await uploadMedia(f, "image");
-      await db.collection("profiles").doc(currentUser.uid).update({ cover_url: res.url });
-      alert("Photo de couverture mise à jour !");
-      openProfile(currentUser.uid);
-    };
-
-    document.getElementById("btn-lock-toggle").onclick = async () => {
-      const snap = await db.collection("profiles").doc(currentUser.uid).get();
-      const next = !(snap.data().locked);
-      await db.collection("profiles").doc(currentUser.uid).update({ locked: next });
-      alert(next ? "Profil verrouillé 🔒 : seuls vos amis verront votre photo et vos publications." : "Profil public 🌍 activé.");
-    };
-
-    document.getElementById("btn-change-pass").onclick = async () => {
-      const np = document.getElementById("set-new-pass").value;
-      if (np.length < 6) return alert("Le nouveau mot de passe doit contenir au moins 6 caractères.");
-      setLoading(true, "Mise à jour du mot de passe...");
-      try {
-        await currentUser.updatePassword(np);
-        document.getElementById("set-new-pass").value = "";
-        alert("Mot de passe modifié avec succès !");
-      } catch (e) {
-              alert("Par sécurité, déconnectez-vous et reconnectez-vous avant de changer votre mot de passe (" + e.message + ").");
-      } finally { setLoading(false); }
-    };
-
-    document.getElementById("btn-upload").onclick = async () => {
-      const f = document.getElementById("post-file").files.item(0), caption = document.getElementById("post-caption").value.trim(), privacy = document.getElementById("post-privacy").value;
-      if (!f && !caption) return alert("Ajoutez un texte, une photo ou une vidéo.");
-      try {
-        let media_url = "", kind = "text";
-        if (f) { const res = await uploadMedia(f, "auto"); media_url = res.url; kind = res.kind; }
-        await db.collection("posts").add({ user_id: currentUser.uid, media_url, kind, caption, privacy, likes: new Array(), comments: new Array(), created_at: Date.now() });
-        document.getElementById("post-caption").value = ""; document.getElementById("post-file").value = "";
-        openProfile(currentUser.uid);
-      } catch (e) { alert("Erreur : " + e.message); }
-    };
-
-    document.getElementById("btn-pub-vid").onclick = async () => {
-      const f = document.getElementById("vid-file").files.item(0), caption = document.getElementById("vid-caption").value.trim();
-      if (!f) return alert("Choisissez une vidéo.");
-      try {
-        const res = await uploadMedia(f, "video");
-        await db.collection("posts").add({ user_id: currentUser.uid, media_url: res.url, kind: "video", caption, privacy: "public", likes: new Array(), comments: new Array(), created_at: Date.now() });
-        document.getElementById("vid-caption").value = ""; document.getElementById("vid-file").value = "";
-        loadVideos();
-      } catch (e) { alert("Erreur : " + e.message); }
-    };
+    document.getElementById("btn-save-info").onclick = async () => { const name = document.getElementById("set-name").value.trim(), bio = document.getElementById("set-bio").value.trim(); if (!name) return alert("Nom requis."); setLoading(true); await db.collection("profiles").doc(currentUser.uid).update({ full_name: name, bio }); myProfile.full_name = name; myProfile.bio = bio; setLoading(false); alert("Enregistré !"); };
+    document.getElementById("btn-avatar").onclick = async () => { const f = document.getElementById("avatar-file").files.item(0); if (!f) return alert("Choisissez une image."); const res = await uploadMedia(f, "image"); await db.collection("profiles").doc(currentUser.uid).update({ avatar_url: res.url }); myProfile.avatar_url = res.url; openProfile(currentUser.uid); };
+    document.getElementById("btn-cover").onclick = async () => { const f = document.getElementById("cover-file").files.item(0); if (!f) return alert("Choisissez une image."); const res = await uploadMedia(f, "image"); await db.collection("profiles").doc(currentUser.uid).update({ cover_url: res.url }); openProfile(currentUser.uid); };
+    document.getElementById("btn-lock-toggle").onclick = async () => { const snap = await db.collection("profiles").doc(currentUser.uid).get(), next = !(snap.data().locked); await db.collection("profiles").doc(currentUser.uid).update({ locked: next }); alert(next ? "Profil verrouillé 🔒" : "Profil public 🌍"); };
+    document.getElementById("btn-change-pass").onclick = async () => { const np = document.getElementById("set-new-pass").value; if (np.length < 6) return alert("6 caractères min."); setLoading(true); try { await currentUser.updatePassword(np); document.getElementById("set-new-pass").value = ""; alert("Mot de passe modifié !"); } catch (e) { alert("Reconnectez-vous d'abord : " + e.message); } finally { setLoading(false); } };
+    document.getElementById("btn-upload").onclick = async () => { const f = document.getElementById("post-file").files.item(0), caption = document.getElementById("post-caption").value.trim(), privacy = document.getElementById("post-privacy").value; if (!f && !caption) return alert("Ajoutez du contenu."); try { let media_url = "", kind = "text"; if (f) { const res = await uploadMedia(f, "auto"); media_url = res.url; kind = res.kind; } await db.collection("posts").add({ user_id: currentUser.uid, media_url, kind, caption, privacy, likes: new Array(), comments: new Array(), created_at: Date.now() }); document.getElementById("post-caption").value = ""; document.getElementById("post-file").value = ""; openProfile(currentUser.uid); } catch (e) { alert("Erreur : " + e.message); } };
+    document.getElementById("btn-pub-vid").onclick = async () => { const f = document.getElementById("vid-file").files.item(0), caption = document.getElementById("vid-caption").value.trim(); if (!f) return alert("Choisissez une vidéo."); try { const res = await uploadMedia(f, "video"); await db.collection("posts").add({ user_id: currentUser.uid, media_url: res.url, kind: "video", caption, privacy: "public", likes: new Array(), comments: new Array(), created_at: Date.now() }); document.getElementById("vid-caption").value = ""; document.getElementById("vid-file").value = ""; loadVideos(); } catch (e) { alert("Erreur : " + e.message); } };
 
     async function loadVideos() {
-      const box = document.getElementById("videos-container");
-      setLoading(true);
-      try {
-        const pSnap = await db.collection("profiles").get(), usersMap = {};
-        pSnap.forEach(d => usersMap[d.id] = d.data());
-        const snap = await db.collection("posts").where("kind", "==", "video").get(), vids = new Array();
-        snap.forEach(d => vids.push({ id: d.id, ...d.data() }));
-        vids.sort((a, b) => b.created_at - a.created_at);
-        box.innerHTML = vids.length ? "" : "<p style='color:var(--muted); text-align:center;'>Aucune vidéo publiée.</p>";
-        vids.forEach(v => { if (v.privacy === "public" || v.user_id === currentUser.uid) renderFbPost(v.id, v, usersMap[v.user_id] || { full_name: "Membre" }, box, loadVideos); });
-      } finally { setLoading(false); }
+      const box = document.getElementById("videos-container"); setLoading(true);
+      try { const pSnap = await db.collection("profiles").get(), usersMap = {}; pSnap.forEach(d => usersMap[d.id] = d.data()); const snap = await db.collection("posts").where("kind", "==", "video").get(), vids = new Array(); snap.forEach(d => vids.push({ id: d.id, ...d.data() })); vids.sort((a, b) => b.created_at - a.created_at); box.innerHTML = vids.length ? "" : "<p style='color:var(--muted); text-align:center;'>Aucune vidéo publiée.</p>"; vids.forEach(v => { if (v.privacy === "public" || v.user_id === currentUser.uid) renderFbPost(v.id, v, usersMap[v.user_id] || { full_name: "Membre" }, box, loadVideos); }); } finally { setLoading(false); }
     }
 
     async function loadChatList() {
-      const box = document.getElementById("chats-list");
-      if (!box.innerHTML) setLoading(true);
-      try {
-        const pSnap = await db.collection("profiles").get();
-        box.innerHTML = "";
-        pSnap.forEach(d => {
-          if (d.id === currentUser.uid) return;
-          const u = d.data(), card = document.createElement("div"); card.className = "card pad";
-          card.innerHTML = `<div style="display:flex; align-items:center; justify-content:space-between;"><div style="display:flex; align-items:center;">${avHtml(u, u.locked)}<div><strong>${u.full_name}</strong><p style="font-size:12px; color:var(--muted);">Appuyez pour discuter</p></div></div><span style="font-size:18px;">💬</span></div>`;
-          card.onclick = () => openChat(d.id, u.full_name);
-          box.appendChild(card);
-        });
-        if (!box.innerHTML) box.innerHTML = "<p style='color:var(--muted); text-align:center; padding:20px;'>Aucune autre personne inscrite pour le moment.</p>";
-      } finally { setLoading(false); }
+      const box = document.getElementById("chats-list"); setLoading(true);
+      try { const pSnap = await db.collection("profiles").get(); box.innerHTML = ""; pSnap.forEach(d => { if (d.id === currentUser.uid) return; const u = d.data(), card = document.createElement("div"); card.className = "card pad"; card.innerHTML = `<div style="display:flex; align-items:center; justify-content:space-between;"><div style="display:flex; align-items:center;">${avHtml(u, u.locked)}<div><strong>${u.full_name}</strong><p style="font-size:12px; color:var(--muted);">Appuyez pour discuter</p></div></div><span style="font-size:18px;">💬</span></div>`; card.onclick = () => openChat(d.id, u.full_name); box.appendChild(card); }); if (!box.innerHTML) box.innerHTML = "<p style='color:var(--muted); text-align:center; padding:20px;'>Aucune autre personne inscrite.</p>"; } finally { setLoading(false); }
     }
 
     function openChat(userId, name) {
-      switchTab("chat"); activeChatId = userId; document.getElementById("chat-title").innerText = name;
-      document.getElementById("picker-area").classList.add("hidden");
+      switchTab("chat"); activeChatId = userId; document.getElementById("chat-title").innerText = name; document.getElementById("picker-area").classList.add("hidden");
       const roomId = [currentUser.uid, userId].sort().join("_");
-      unsubChat = db.collection("chats").doc(roomId).collection("messages").orderBy("created_at", "asc").onSnapshot((snap) => {
-        const box = document.getElementById("chat-box"); box.innerHTML = "";
-        snap.forEach(d => {
-          const m = d.data();
-          const body = m.gif ? `<img class="gif-msg" src="${m.gif}">` : m.content;
-          box.innerHTML += `<div class="msg ${m.sender_id === currentUser.uid ? "sent" : "received"}">${body}</div>`;
-        });
-        box.scrollTop = box.scrollHeight;
-      });
+      unsubChat = db.collection("chats").doc(roomId).collection("messages").orderBy("created_at", "asc").onSnapshot((snap) => { const box = document.getElementById("chat-box"); box.innerHTML = ""; snap.forEach(d => { const m = d.data(); const body = m.gif ? `<img class="gif-msg" src="${m.gif}">` : m.content; box.innerHTML += `<div class="msg ${m.sender_id === currentUser.uid ? "sent" : "received"}">${body}</div>`; }); box.scrollTop = box.scrollHeight; });
     }
 
-    document.getElementById("btn-toggle-emoji").onclick = () => {
-      const area = document.getElementById("picker-area"); area.classList.toggle("hidden");
-      area.innerHTML = `<div class="emoji-grid">${EMOJIS.map(e => `<span onclick="document.getElementById('msg-input').value+='${e}'">${e}</span>`).join("")}</div>`;
-    };
-
-    document.getElementById("btn-toggle-gif").onclick = () => {
-      const area = document.getElementById("picker-area"); area.classList.toggle("hidden");
-      const list = ["10002494", "3o7aD2d7hy9ktXNDP2", "l0MYt5jPR6QX5pnqM", "26u4cqiYI30juCOGY", "xT9IgG50Fb7Mi0prBC", "l3q2K5jinAlChoCLS"];
-      area.innerHTML = `<div class="gif-grid">${list.map(id => { const u = "https://media." + "giphy" + ".com/media/" + id + "/200.gif"; return `<img src="${u}" onclick="sendGif('${u}')">`; }).join("")}</div>`;
-    };
-
-    window.sendGif = async (gifUrl) => {
-      if (!activeChatId) return;
-      document.getElementById("picker-area").classList.add("hidden");
-      const roomId = [currentUser.uid, activeChatId].sort().join("_");
-      await db.collection("chats").doc(roomId).collection("messages").add({ sender_id: currentUser.uid, gif: gifUrl, created_at: Date.now() });
-    };
-
-    document.getElementById("btn-send").onclick = async () => {
+    document.getElementById("btn-toggle-emoji").onclick = () => { const area = document.getElementById("picker-area"); area.classList.toggle("hidden"); area.innerHTML = `<div class="emoji-grid">${EMOJIS.map(e => `<span onclick="document.getElementById('msg-input').value+='${e}'">${e}</span>`).join("")}</div>`; };
+    document.getElementById("btn-toggle-gif").onclick = () => { const area = document.getElementById("picker-area"); area.classList.toggle("hidden"); const list = ["10002494", "3o7aD2d7hy9ktXNDP2", "l0MYt5jPR6QX5pnqM", "26u4cqiYI30juCOGY", "xT9IgG50Fb7Mi0prBC", "l3q2K5jinAlChoCLS"]; area.innerHTML = `<div class="gif-grid">${list.map(id => { const u = "https://media." + "giphy" + ".com/media/" + id + "/200.gif"; return `<img src="${u}" onclick="sendGif('${u}')">`; }).join("")}</div>`; };
+    window.sendGif = async (gifUrl) => { if (!activeChatId) return; document.getElementById("picker-area").classList.add("hidden"); const roomId = [currentUser.uid, activeChatId].sort().join("_"); await db.collection("chats").doc(roomId).collection("messages").add({ sender_id: currentUser.uid, gif: gifUrl, created_at: Date.now() }); };
+         document.getElementById("btn-send").onclick = async () => {
       const input = document.getElementById("msg-input"), content = input.value.trim();
       if (!content || !activeChatId) return;
       input.value = "";
@@ -619,7 +490,9 @@
       await db.collection("chats").doc(roomId).collection("messages").add({ sender_id: currentUser.uid, content, created_at: Date.now() });
     };
 
-    if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js'); }
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js');
+    }
   </script>
 </body>
 </html>
