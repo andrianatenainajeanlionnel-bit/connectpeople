@@ -1,0 +1,63 @@
+<body>
+  <div id="auth-screen" class="container" style="margin-top: 50px;">
+    <div class="card">
+      <h2 style="color:var(--primary); margin-bottom:6px;">ConnectPeople</h2>
+      <p style="color:var(--muted); font-size:14px; margin-bottom:16px;">Connectez-vous ou créez un compte pour accéder aux profils.</p>
+      <input type="text" id="auth-name" placeholder="Nom complet (inscription)">
+      <input type="text" id="auth-bio" placeholder="Ville ou bio courte (inscription)">
+      <input type="email" id="auth-email" placeholder="Adresse e-mail">
+      <input type="password" id="auth-pass" placeholder="Mot de passe (6 caractères min.)">
+      <button class="btn" id="btn-login" style="margin-bottom:8px;">Se connecter</button>
+      <button class="btn btn-gray" id="btn-signup" style="width:100%; padding:11px;">Créer un nouveau compte</button>
+    </div>
+  </div>
+  <div id="app-screen" class="hidden">
+    <header>
+      <div class="logo" id="nav-logo">ConnectPeople</div>
+      <div class="nav-btns">
+        <button id="tab-people" class="active">Personnes</button>
+        <button id="tab-requests">Demandes</button>
+        <button id="tab-me">Profil</button>
+        <button id="btn-logout" style="color:#d93025;">Quitter</button>
+      </div>
+    </header>
+    <div class="container">
+      <div id="view-people">
+        <input type="text" id="search-box" placeholder="Rechercher une personne...">
+        <div id="people-container">Chargement...</div>
+      </div>
+      <div id="view-requests" class="hidden">
+        <h3 style="margin-bottom:12px;">Demandes d'amis</h3>
+        <div id="requests-container"></div>
+      </div>
+      <div id="view-profile" class="hidden">
+        <button class="btn-gray" id="btn-back-profile" style="margin-bottom:12px;">← Retour</button>
+        <div id="profile-header" class="card" style="text-align:center;"></div>
+        <div id="upload-box" class="card hidden">
+          <h4 style="margin-bottom:10px;">Publier une photo</h4>
+          <input type="file" id="post-file" accept="image/*">
+          <input type="text" id="post-caption" placeholder="Légende...">
+          <select id="post-privacy">
+            <option value="public">🌍 Public (Tout le monde sur mon profil)</option>
+            <option value="friends">👥 Amis acceptés uniquement</option>
+            <option value="private">🔒 Privé (Moi uniquement)</option>
+          </select>
+          <button class="btn" id="btn-upload">Publier</button>
+        </div>
+        <h4 style="margin: 12px 0 8px;">Publications</h4>
+        <div id="photos-container" class="photo-grid"></div>
+      </div>
+      <div id="view-chat" class="hidden">
+        <button class="btn-gray" id="btn-back-chat" style="margin-bottom:12px;">← Retour</button>
+        <div class="card">
+          <h3 id="chat-title" style="margin-bottom:10px;">Discussion</h3>
+          <div id="chat-box" class="messages"></div>
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="msg-input" placeholder="Votre message..." style="margin:0;">
+            <button class="btn btn-sm" id="btn-send">Envoyer</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
