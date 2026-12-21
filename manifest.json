@@ -1,8 +1,16 @@
 {
   "name": "ConnectPeople",
   "short_name": "ConnectPeople",
+  "description": "Réseau social pour rencontrer des amis et partager des photos.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#1877f2"
+  "theme_color": "#1877f2",
+  "icons": [
+    {
+      "src": "https://flaticon.com",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
 }
