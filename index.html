@@ -5,6 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>ConnectPeople</title>
   <link rel="manifest" href="manifest.json">
+    <script>
+    ["app", "auth", "firestore"].forEach(m => {
+      document.write('<scr' + 'ipt src="https://www.' + 'gstatic' + '.com/firebasejs/10.12.2/firebase-' + m + '-compat.js"></scr' + 'ipt>');
+    });
+    </script>
   <style>
     :root { --primary: #1877f2; --bg: #f0f2f5; --card: #ffffff; --text: #1c1e21; --muted: #65676b; --border: #dddfe2; }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
@@ -33,7 +38,7 @@
     .msg.received { background: #e4e6eb; color: var(--text); align-self: flex-start; }
   </style>
 </head>
-  <body>
+<body>
   <div id="auth-screen" class="container" style="margin-top: 50px;">
     <div class="card">
       <h2 style="color:var(--primary); margin-bottom:6px;">ConnectPeople</h2>
@@ -95,123 +100,118 @@
       </div>
     </div>
   </div>
-  <script type="module">
-import { initializeApp } from "https://gstatic.com";
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://gstatic.com";
-import { getFirestore, doc, setDoc, getDoc, getDocs, addDoc, updateDoc, deleteDoc, collection, query, where, orderBy, onSnapshot } from "https://gstatic.com";
+    <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyCgPLHxP8SFIzlkpwkWDGsHcendhS-ndzI",
+      authDomain: "connectpeople-a8e4d." + "firebaseapp.com",
+      projectId: "connectpeople-a8e4d",
+      storageBucket: "connectpeople-a8e4d." + "firebasestorage.app",
+      messagingSenderId: "538469365098",
+      appId: "1:538469365098:web:450e49a810cd7e38c1e113"
+    };
 
-const firebaseConfig = {
-  apiKey: "AIzaSyCgPLHxP8SFIzlkpwkWDGsHcendhS-ndzI",
-  authDomain: "https://firebaseapp.com",
-  projectId: "connectpeople-a8e4d",
-  storageBucket: "connectpeople-a8e4d.firebasestorage.app",
-  messagingSenderId: "538469365098",
-  appId: "1:538469365098:web:450e49a810cd7e38c1e113",
-  measurementId: "G-ZGWJW12HW4"
-};
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+    const CLOUD_NAME = "fnv8useb";
+    const UPLOAD_PRESET = "connectpeople";
+    let currentUser = null, activeChatId = null, unsubChat = null;
 
-const CLOUD_NAME = "fnv8useb";
-const UPLOAD_PRESET = "connectpeople";
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
-let currentUser = null, activeChatId = null, unsubscribeChat = null;
+    auth.onAuthStateChanged((user) => {
+      if (user) {
+        currentUser = user;
+        document.getElementById("auth-screen").classList.add("hidden");
+        document.getElementById("app-screen").classList.remove("hidden");
+        switchTab("people");
+      } else {
+        currentUser = null;
+        document.getElementById("app-screen").classList.add("hidden");
+        document.getElementById("auth-screen").classList.remove("hidden");
+      }
+    });
 
-onAuthStateChanged(auth, (user) => {
-  if (user) {
-    currentUser = user;
-    document.getElementById("auth-screen").classList.add("hidden");
-    document.getElementById("app-screen").classList.remove("hidden");
-    switchTab("people");
-  } else {
-    currentUser = null;
-    document.getElementById("app-screen").classList.add("hidden");
-    document.getElementById("auth-screen").classList.remove("hidden");
-  }
-});
+    document.getElementById("btn-signup").onclick = async () => {
+      const name = document.getElementById("auth-name").value.trim();
+      const bio = document.getElementById("auth-bio").value.trim() || "Membre ConnectPeople";
+      const email = document.getElementById("auth-email").value.trim();
+      const pass = document.getElementById("auth-pass").value;
+      if (!name || !email || pass.length < 6) return alert("Nom, e-mail et mot de passe (6 car. min.) requis.");
+      try {
+        const cred = await auth.createUserWithEmailAndPassword(email, pass);
+        await db.collection("profiles").doc(cred.user.uid).set({ full_name: name, bio: bio, created_at: Date.now() });
+      } catch (e) { alert("Erreur : " + e.message); }
+    };
 
-document.getElementById("btn-signup").onclick = async () => {
-  const name = document.getElementById("auth-name").value.trim();
-  const bio = document.getElementById("auth-bio").value.trim() || "Membre ConnectPeople";
-  const email = document.getElementById("auth-email").value.trim();
-  const password = document.getElementById("auth-pass").value;
-  if (!name || !email || password.length < 6) return alert("Remplissez le nom, l'e-mail et un mot de passe de 6 caractères min.");
-  try {
-    const cred = await createUserWithEmailAndPassword(auth, email, password);
-    await setDoc(doc(db, "profiles", cred.user.uid), { full_name: name, bio, created_at: Date.now() });
-  } catch (e) { alert("Erreur : " + e.message); }
-};
+    document.getElementById("btn-login").onclick = async () => {
+      const email = document.getElementById("auth-email").value.trim();
+      const pass = document.getElementById("auth-pass").value;
+      try { await auth.signInWithEmailAndPassword(email, pass); }
+      catch (e) { alert("Erreur : " + e.message); }
+    };
 
-document.getElementById("btn-login").onclick = async () => {
-  const email = document.getElementById("auth-email").value.trim();
-  const password = document.getElementById("auth-pass").value;
-  try { await signInWithEmailAndPassword(auth, email, password); }
-  catch (e) { alert("Identifiants incorrects : " + e.message); }
-};
+    document.getElementById("btn-logout").onclick = () => auth.signOut();
+    document.getElementById("nav-logo").onclick = () => switchTab("people");
+    document.getElementById("tab-people").onclick = () => switchTab("people");
+    document.getElementById("tab-requests").onclick = () => switchTab("requests");
+    document.getElementById("tab-me").onclick = () => openProfile(currentUser.uid);
+    document.getElementById("btn-back-profile").onclick = () => switchTab("people");
+    document.getElementById("btn-back-chat").onclick = () => switchTab("people");
+    document.getElementById("search-box").oninput = () => loadPeople();
 
-document.getElementById("btn-logout").onclick = () => signOut(auth);
-document.getElementById("nav-logo").onclick = () => switchTab("people");
-document.getElementById("tab-people").onclick = () => switchTab("people");
-document.getElementById("tab-requests").onclick = () => switchTab("requests");
-document.getElementById("tab-me").onclick = () => openProfile(currentUser.uid);
-document.getElementById("btn-back-profile").onclick = () => switchTab("people");
-document.getElementById("btn-back-chat").onclick = () => switchTab("people");
-document.getElementById("search-box").oninput = () => loadPeople();
+    function switchTab(tab) {
+      if (unsubChat) { unsubChat(); unsubChat = null; }
+      ["view-people", "view-requests", "view-profile", "view-chat"].forEach(id => document.getElementById(id).classList.add("hidden"));
+      ["tab-people", "tab-requests", "tab-me"].forEach(id => document.getElementById(id).classList.remove("active"));
+      if (tab === "people") { document.getElementById("view-people").classList.remove("hidden"); document.getElementById("tab-people").classList.add("active"); loadPeople(); }
+      else if (tab === "requests") { document.getElementById("view-requests").classList.remove("hidden"); document.getElementById("tab-requests").classList.add("active"); loadRequests(); }
+      else if (tab === "profile") { document.getElementById("view-profile").classList.remove("hidden"); }
+      else if (tab === "chat") { document.getElementById("view-chat").classList.remove("hidden"); }
+    }
 
-function switchTab(tab) {
-  if (unsubscribeChat) { unsubscribeChat(); unsubscribeChat = null; }
-  ["view-people", "view-requests", "view-profile", "view-chat"].forEach(id => document.getElementById(id).classList.add("hidden"));
-  ["tab-people", "tab-requests", "tab-me"].forEach(id => document.getElementById(id).classList.remove("active"));
-  if (tab === "people") { document.getElementById("view-people").classList.remove("hidden"); document.getElementById("tab-people").classList.add("active"); loadPeople(); }
-  else if (tab === "requests") { document.getElementById("view-requests").classList.remove("hidden"); document.getElementById("tab-requests").classList.add("active"); loadRequests(); }
-  else if (tab === "profile") { document.getElementById("view-profile").classList.remove("hidden"); }
-  else if (tab === "chat") { document.getElementById("view-chat").classList.remove("hidden"); }
-}
-        async function loadPeople() {
+    async function loadPeople() {
       const q = document.getElementById("search-box").value.toLowerCase();
-      const profilesSnap = await getDocs(collection(db, "profiles"));
-      const friendsSnap = await getDocs(collection(db, "friendships"));
-      const relations = [];
-      friendsSnap.forEach(d => relations.push({ id: d.id, ...d.data() }));
-      const container = document.getElementById("people-container");
-      container.innerHTML = "";
-      profilesSnap.forEach(docSnap => {
-        if (docSnap.id === currentUser.uid) return;
-        const p = { id: docSnap.id, ...docSnap.data() };
+      const pSnap = await db.collection("profiles").get();
+      const fSnap = await db.collection("friendships").get();
+      const rels = [];
+      fSnap.forEach(d => rels.push({ id: d.id, ...d.data() }));
+      const box = document.getElementById("people-container");
+      box.innerHTML = "";
+      pSnap.forEach(doc => {
+        if (doc.id === currentUser.uid) return;
+        const p = { id: doc.id, ...doc.data() };
         if (!p.full_name.toLowerCase().includes(q) && !p.bio.toLowerCase().includes(q)) return;
-        const rel = relations.find(r => (r.sender_id === currentUser.uid && r.receiver_id === p.id) || (r.receiver_id === currentUser.uid && r.sender_id === p.id));
-        let btnHtml = `<button class="btn btn-sm add-btn">+ Ajouter</button>`;
+        const rel = rels.find(r => (r.sender_id === currentUser.uid && r.receiver_id === p.id) || (r.receiver_id === currentUser.uid && r.sender_id === p.id));
+        let btn = `<button class="btn btn-sm add-btn">+ Ajouter</button>`;
         if (rel) {
-          if (rel.status === "accepted") btnHtml = `<span style="font-size:12px; color:#1877f2; font-weight:bold;">Amis ✓</span>`;
-          else if (rel.sender_id === currentUser.uid) btnHtml = `<button class="btn-gray" disabled>Envoyée</button>`;
-          else btnHtml = `<button class="btn btn-sm acc-btn">Accepter</button>`;
+          if (rel.status === "accepted") btn = `<span style="font-size:12px; color:#1877f2; font-weight:bold;">Amis ✓</span>`;
+          else if (rel.sender_id === currentUser.uid) btn = `<button class="btn-gray" disabled>Envoyée</button>`;
+          else btn = `<button class="btn btn-sm acc-btn">Accepter</button>`;
         }
         const card = document.createElement("div");
         card.className = "card person-row";
-        card.innerHTML = `<div class="person-info"><div class="avatar">${p.full_name[0].toUpperCase()}</div><div><h4 style="font-size:15px;">${p.full_name}</h4><p style="font-size:13px; color:var(--muted);">${p.bio}</p></div></div><div style="display:flex; gap:6px; align-items:center;">${btnHtml}<button class="btn-gray chat-btn">💬</button></div>`;
+        card.innerHTML = `<div class="person-info"><div class="avatar">${p.full_name[0].toUpperCase()}</div><div><h4 style="font-size:15px;">${p.full_name}</h4><p style="font-size:13px; color:var(--muted);">${p.bio}</p></div></div><div style="display:flex; gap:6px; align-items:center;">${btn}<button class="btn-gray chat-btn">💬</button></div>`;
         card.querySelector(".person-info").onclick = () => openProfile(p.id);
         card.querySelector(".chat-btn").onclick = () => openChat(p.id, p.full_name);
-        if (card.querySelector(".add-btn")) card.querySelector(".add-btn").onclick = async () => { await addDoc(collection(db, "friendships"), { sender_id: currentUser.uid, receiver_id: p.id, status: "pending" }); loadPeople(); };
-        if (card.querySelector(".acc-btn")) card.querySelector(".acc-btn").onclick = async () => { await updateDoc(doc(db, "friendships", rel.id), { status: "accepted" }); loadPeople(); };
-        container.appendChild(card);
+        if (card.querySelector(".add-btn")) card.querySelector(".add-btn").onclick = async () => { await db.collection("friendships").add({ sender_id: currentUser.uid, receiver_id: p.id, status: "pending" }); loadPeople(); };
+        if (card.querySelector(".acc-btn")) card.querySelector(".acc-btn").onclick = async () => { await db.collection("friendships").doc(rel.id).update({ status: "accepted" }); loadPeople(); };
+        box.appendChild(card);
       });
     }
 
     async function loadRequests() {
-      const q = query(collection(db, "friendships"), where("receiver_id", "==", currentUser.uid), where("status", "==", "pending"));
-      const snap = await getDocs(q);
-      const container = document.getElementById("requests-container");
-      container.innerHTML = snap.empty ? "<p style='color:var(--muted);'>Aucune demande en attente.</p>" : "";
+      const snap = await db.collection("friendships").where("receiver_id", "==", currentUser.uid).where("status", "==", "pending").get();
+      const box = document.getElementById("requests-container");
+      box.innerHTML = snap.empty ? "<p style='color:var(--muted);'>Aucune demande en attente.</p>" : "";
       for (const reqDoc of snap.docs) {
         const req = reqDoc.data();
-        const senderSnap = await getDoc(doc(db, "profiles", req.sender_id));
-        const sender = senderSnap.data();
+        const sSnap = await db.collection("profiles").doc(req.sender_id).get();
+        const sender = sSnap.data();
         const card = document.createElement("div");
         card.className = "card person-row";
         card.innerHTML = `<div><h4>${sender.full_name}</h4><p style="font-size:13px; color:var(--muted);">${sender.bio}</p></div><div style="display:flex; gap:6px;"><button class="btn btn-sm ok-btn">Accepter</button><button class="btn-gray no-btn">Refuser</button></div>`;
-        card.querySelector(".ok-btn").onclick = async () => { await updateDoc(doc(db, "friendships", reqDoc.id), { status: "accepted" }); loadRequests(); };
-        card.querySelector(".no-btn").onclick = async () => { await deleteDoc(doc(db, "friendships", reqDoc.id)); loadRequests(); };
-        container.appendChild(card);
+        card.querySelector(".ok-btn").onclick = async () => { await db.collection("friendships").doc(reqDoc.id).update({ status: "accepted" }); loadRequests(); };
+        card.querySelector(".no-btn").onclick = async () => { await db.collection("friendships").doc(reqDoc.id).delete(); loadRequests(); };
+        box.appendChild(card);
       }
     }
 
@@ -219,25 +219,26 @@ function switchTab(tab) {
       switchTab("profile");
       const isMe = userId === currentUser.uid;
       if (isMe) document.getElementById("tab-me").classList.add("active");
-      const profileSnap = await getDoc(doc(db, "profiles", userId));
-      const profile = profileSnap.data();
-      const friendsSnap = await getDocs(query(collection(db, "friendships"), where("status", "==", "accepted")));
+      const pSnap = await db.collection("profiles").doc(userId).get();
+      const profile = pSnap.data();
+      const fSnap = await db.collection("friendships").where("status", "==", "accepted").get();
       let isFriend = false;
-      friendsSnap.forEach(d => { const r = d.data(); if ((r.sender_id === currentUser.uid && r.receiver_id === userId) || (r.receiver_id === currentUser.uid && r.sender_id === userId)) isFriend = true; });
+      fSnap.forEach(d => { const r = d.data(); if ((r.sender_id === currentUser.uid && r.receiver_id === userId) || (r.receiver_id === currentUser.uid && r.sender_id === userId)) isFriend = true; });
       document.getElementById("upload-box").classList.toggle("hidden", !isMe);
       document.getElementById("profile-header").innerHTML = `<div class="avatar" style="width:70px; height:70px; font-size:26px; margin:0 auto 10px;">${profile.full_name[0].toUpperCase()}</div><h3>${profile.full_name}</h3><p style="color:var(--muted); font-size:14px; margin:6px 0 12px;">${profile.bio}</p>${!isMe ? `<button class="btn-gray" id="prof-chat-btn">Envoyer un message</button>` : ""}`;
       if (!isMe) document.getElementById("prof-chat-btn").onclick = () => openChat(userId, profile.full_name);
-      const postsSnap = await getDocs(query(collection(db, "posts"), where("user_id", "==", userId)));
-      const allPosts = [];
-      postsSnap.forEach(d => allPosts.push(d.data()));
-      allPosts.sort((a, b) => b.created_at - a.created_at);
-      const visiblePosts = allPosts.filter(p => isMe || p.privacy === "public" || (p.privacy === "friends" && isFriend));
+      const postsSnap = await db.collection("posts").where("user_id", "==", userId).get();
+      const all = [];
+      postsSnap.forEach(d => all.push(d.data()));
+      all.sort((a, b) => b.created_at - a.created_at);
+      const vis = all.filter(p => isMe || p.privacy === "public" || (p.privacy === "friends" && isFriend));
       const grid = document.getElementById("photos-container");
-      grid.innerHTML = visiblePosts.length ? "" : `<p style="color:var(--muted); grid-column: span 2;">Aucune publication visible.${!isMe && !isFriend ? " Devenez amis pour voir ses photos réservées aux amis." : ""}</p>`;
+      grid.innerHTML = vis.length ? "" : `<p style="color:var(--muted); grid-column: span 2;">Aucune publication visible.${!isMe && !isFriend ? " Devenez amis pour voir ses photos réservées aux amis." : ""}</p>`;
       const icons = { public: "🌍", friends: "👥", private: "🔒" };
-      visiblePosts.forEach(p => { grid.innerHTML += `<div class="photo-item"><img src="${p.image_url}"><div class="photo-meta">${icons[p.privacy]} ${p.caption || ""}</div></div>`; });
+      vis.forEach(p => { grid.innerHTML += `<div class="photo-item"><img src="${p.image_url}"><div class="photo-meta">${icons[p.privacy]} ${p.caption || ""}</div></div>`; });
     }
-        document.getElementById("btn-upload").onclick = async () => {
+
+    document.getElementById("btn-upload").onclick = async () => {
       const file = document.getElementById("post-file").files[0];
       const caption = document.getElementById("post-caption").value.trim();
       const privacy = document.getElementById("post-privacy").value;
@@ -245,13 +246,14 @@ function switchTab(tab) {
       const btn = document.getElementById("btn-upload");
       btn.innerText = "Envoi en cours..."; btn.disabled = true;
       try {
-        const formData = new FormData();
-        formData.append("file", file);
-        formData.append("upload_preset", UPLOAD_PRESET);
-        const res = await fetch(`https://cloudinary.com{CLOUD_NAME}/image/upload`, { method: "POST", body: formData });
+        const fd = new FormData();
+        fd.append("file", file);
+        fd.append("upload_preset", UPLOAD_PRESET);
+              const url = "https://" + "api." + "cloudinary" + ".com/v1_1/" + CLOUD_NAME + "/image/upload";
+        const res = await fetch(url, { method: "POST", body: fd });
         const imgData = await res.json();
-        if (!imgData.secure_url) throw new Error("Échec de l'envoi de l'image");
-        await addDoc(collection(db, "posts"), { user_id: currentUser.uid, image_url: imgData.secure_url, caption, privacy, created_at: Date.now() });
+        if (!imgData.secure_url) throw new Error("Échec de l'envoi");
+        await db.collection("posts").add({ user_id: currentUser.uid, image_url: imgData.secure_url, caption, privacy, created_at: Date.now() });
         document.getElementById("post-caption").value = ""; document.getElementById("post-file").value = "";
         openProfile(currentUser.uid);
       } catch (e) { alert("Erreur : " + e.message); } finally { btn.innerText = "Publier"; btn.disabled = false; }
@@ -262,8 +264,7 @@ function switchTab(tab) {
       activeChatId = userId;
       document.getElementById("chat-title").innerText = name;
       const roomId = [currentUser.uid, userId].sort().join("_");
-      const q = query(collection(db, "chats", roomId, "messages"), orderBy("created_at", "asc"));
-      unsubscribeChat = onSnapshot(q, (snap) => {
+      unsubChat = db.collection("chats").doc(roomId).collection("messages").orderBy("created_at", "asc").onSnapshot((snap) => {
         const box = document.getElementById("chat-box");
         box.innerHTML = "";
         snap.forEach(d => { const m = d.data(); box.innerHTML += `<div class="msg ${m.sender_id === currentUser.uid ? "sent" : "received"}">${m.content}</div>`; });
@@ -277,9 +278,10 @@ function switchTab(tab) {
       if (!content || !activeChatId) return;
       input.value = "";
       const roomId = [currentUser.uid, activeChatId].sort().join("_");
-      await addDoc(collection(db, "chats", roomId, "messages"), { sender_id: currentUser.uid, content, created_at: Date.now() });
+      await db.collection("chats").doc(roomId).collection("messages").add({ sender_id: currentUser.uid, content, created_at: Date.now() });
     };
+
+    if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js'); }
   </script>
 </body>
 </html>
-
