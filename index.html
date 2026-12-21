@@ -159,10 +159,13 @@
 
   <!-- APPLICATION PRINCIPALE -->
   <div id="app-screen" class="hidden">
-    <header>
+       <header>
       <div class="logo" id="nav-logo">ConnectPeople</div>
-      <button class="icon-circle" id="btn-open-settings" title="Paramètres">⚙️</button>
-    </header>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <button class="btn-sm" id="btn-invite-app" style="background:#e7f3ff; color:#1877f2; border:none; font-weight:700; border-radius:18px; padding:7px 12px;">➕ Inviter</button>
+        <button class="icon-circle" id="btn-open-settings" title="Paramètres">⚙️</button>
+      </div>
+       </header>
 
     <div class="container">
       <!-- 1. MESSAGES -->
@@ -415,7 +418,12 @@
     document.getElementById("tab-videos").onclick = () => switchTab("videos");
     document.getElementById("tab-requests").onclick = () => switchTab("requests");
     document.getElementById("tab-me").onclick = () => openProfile(currentUser.uid);
-    document.getElementById("btn-open-settings").onclick = () => openSettings();
+    document.getElementById("btn-open-settings").onclick = () => openSettings();    document.getElementById("btn-invite-app").onclick = () => {
+      const link = "https://connectpeople-dt6p." + "vercel" + ".app";
+      const msg = "Rejoins-moi sur ConnectPeople ! Discute avec tes amis et partage tes photos et vidéos : " + link;
+      if (navigator.share) navigator.share({ title: "ConnectPeople", text: msg, url: link });
+      else { navigator.clipboard.writeText(msg); alert("Lien d'invitation copié ! Colle-le sur WhatsApp ou Messenger pour inviter tes amis."); }
+    };
     document.getElementById("btn-back-profile").onclick = () => switchTab("people");
     document.getElementById("btn-back-chat").onclick = () => switchTab("messages");
     document.getElementById("btn-back-settings").onclick = () => openProfile(currentUser.uid);
