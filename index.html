@@ -60,4 +60,191 @@
       </div>
     </div>
   </div>
-  
+  <script type="module">
+import { initializeApp } from "https://gstatic.com";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://gstatic.com";
+import { getFirestore, doc, setDoc, getDoc, getDocs, addDoc, updateDoc, deleteDoc, collection, query, where, orderBy, onSnapshot } from "https://gstatic.com";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCgPLHxP8SFIzlkpwkWDGsHcendhS-ndzI",
+  authDomain: "https://firebaseapp.com",
+  projectId: "connectpeople-a8e4d",
+  storageBucket: "connectpeople-a8e4d.firebasestorage.app",
+  messagingSenderId: "538469365098",
+  appId: "1:538469365098:web:450e49a810cd7e38c1e113",
+  measurementId: "G-ZGWJW12HW4"
+};
+
+const CLOUD_NAME = "fnv8useb";
+const UPLOAD_PRESET = "connectpeople";
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+let currentUser = null, activeChatId = null, unsubscribeChat = null;
+
+onAuthStateChanged(auth, (user) => {
+  if (user) {
+    currentUser = user;
+    document.getElementById("auth-screen").classList.add("hidden");
+    document.getElementById("app-screen").classList.remove("hidden");
+    switchTab("people");
+  } else {
+    currentUser = null;
+    document.getElementById("app-screen").classList.add("hidden");
+    document.getElementById("auth-screen").classList.remove("hidden");
+  }
+});
+
+document.getElementById("btn-signup").onclick = async () => {
+  const name = document.getElementById("auth-name").value.trim();
+  const bio = document.getElementById("auth-bio").value.trim() || "Membre ConnectPeople";
+  const email = document.getElementById("auth-email").value.trim();
+  const password = document.getElementById("auth-pass").value;
+  if (!name || !email || password.length < 6) return alert("Remplissez le nom, l'e-mail et un mot de passe de 6 caractères min.");
+  try {
+    const cred = await createUserWithEmailAndPassword(auth, email, password);
+    await setDoc(doc(db, "profiles", cred.user.uid), { full_name: name, bio, created_at: Date.now() });
+  } catch (e) { alert("Erreur : " + e.message); }
+};
+
+document.getElementById("btn-login").onclick = async () => {
+  const email = document.getElementById("auth-email").value.trim();
+  const password = document.getElementById("auth-pass").value;
+  try { await signInWithEmailAndPassword(auth, email, password); }
+  catch (e) { alert("Identifiants incorrects : " + e.message); }
+};
+
+document.getElementById("btn-logout").onclick = () => signOut(auth);
+document.getElementById("nav-logo").onclick = () => switchTab("people");
+document.getElementById("tab-people").onclick = () => switchTab("people");
+document.getElementById("tab-requests").onclick = () => switchTab("requests");
+document.getElementById("tab-me").onclick = () => openProfile(currentUser.uid);
+document.getElementById("btn-back-profile").onclick = () => switchTab("people");
+document.getElementById("btn-back-chat").onclick = () => switchTab("people");
+document.getElementById("search-box").oninput = () => loadPeople();
+
+function switchTab(tab) {
+  if (unsubscribeChat) { unsubscribeChat(); unsubscribeChat = null; }
+  ["view-people", "view-requests", "view-profile", "view-chat"].forEach(id => document.getElementById(id).classList.add("hidden"));
+  ["tab-people", "tab-requests", "tab-me"].forEach(id => document.getElementById(id).classList.remove("active"));
+  if (tab === "people") { document.getElementById("view-people").classList.remove("hidden"); document.getElementById("tab-people").classList.add("active"); loadPeople(); }
+  else if (tab === "requests") { document.getElementById("view-requests").classList.remove("hidden"); document.getElementById("tab-requests").classList.add("active"); loadRequests(); }
+  else if (tab === "profile") { document.getElementById("view-profile").classList.remove("hidden"); }
+  else if (tab === "chat") { document.getElementById("view-chat").classList.remove("hidden"); }
+}
+        async function loadPeople() {
+      const q = document.getElementById("search-box").value.toLowerCase();
+      const profilesSnap = await getDocs(collection(db, "profiles"));
+      const friendsSnap = await getDocs(collection(db, "friendships"));
+      const relations = [];
+      friendsSnap.forEach(d => relations.push({ id: d.id, ...d.data() }));
+      const container = document.getElementById("people-container");
+      container.innerHTML = "";
+      profilesSnap.forEach(docSnap => {
+        if (docSnap.id === currentUser.uid) return;
+        const p = { id: docSnap.id, ...docSnap.data() };
+        if (!p.full_name.toLowerCase().includes(q) && !p.bio.toLowerCase().includes(q)) return;
+        const rel = relations.find(r => (r.sender_id === currentUser.uid && r.receiver_id === p.id) || (r.receiver_id === currentUser.uid && r.sender_id === p.id));
+        let btnHtml = `<button class="btn btn-sm add-btn">+ Ajouter</button>`;
+        if (rel) {
+          if (rel.status === "accepted") btnHtml = `<span style="font-size:12px; color:#1877f2; font-weight:bold;">Amis ✓</span>`;
+          else if (rel.sender_id === currentUser.uid) btnHtml = `<button class="btn-gray" disabled>Envoyée</button>`;
+          else btnHtml = `<button class="btn btn-sm acc-btn">Accepter</button>`;
+        }
+        const card = document.createElement("div");
+        card.className = "card person-row";
+        card.innerHTML = `<div class="person-info"><div class="avatar">${p.full_name[0].toUpperCase()}</div><div><h4 style="font-size:15px;">${p.full_name}</h4><p style="font-size:13px; color:var(--muted);">${p.bio}</p></div></div><div style="display:flex; gap:6px; align-items:center;">${btnHtml}<button class="btn-gray chat-btn">💬</button></div>`;
+        card.querySelector(".person-info").onclick = () => openProfile(p.id);
+        card.querySelector(".chat-btn").onclick = () => openChat(p.id, p.full_name);
+        if (card.querySelector(".add-btn")) card.querySelector(".add-btn").onclick = async () => { await addDoc(collection(db, "friendships"), { sender_id: currentUser.uid, receiver_id: p.id, status: "pending" }); loadPeople(); };
+        if (card.querySelector(".acc-btn")) card.querySelector(".acc-btn").onclick = async () => { await updateDoc(doc(db, "friendships", rel.id), { status: "accepted" }); loadPeople(); };
+        container.appendChild(card);
+      });
+    }
+
+    async function loadRequests() {
+      const q = query(collection(db, "friendships"), where("receiver_id", "==", currentUser.uid), where("status", "==", "pending"));
+      const snap = await getDocs(q);
+      const container = document.getElementById("requests-container");
+      container.innerHTML = snap.empty ? "<p style='color:var(--muted);'>Aucune demande en attente.</p>" : "";
+      for (const reqDoc of snap.docs) {
+        const req = reqDoc.data();
+        const senderSnap = await getDoc(doc(db, "profiles", req.sender_id));
+        const sender = senderSnap.data();
+        const card = document.createElement("div");
+        card.className = "card person-row";
+        card.innerHTML = `<div><h4>${sender.full_name}</h4><p style="font-size:13px; color:var(--muted);">${sender.bio}</p></div><div style="display:flex; gap:6px;"><button class="btn btn-sm ok-btn">Accepter</button><button class="btn-gray no-btn">Refuser</button></div>`;
+        card.querySelector(".ok-btn").onclick = async () => { await updateDoc(doc(db, "friendships", reqDoc.id), { status: "accepted" }); loadRequests(); };
+        card.querySelector(".no-btn").onclick = async () => { await deleteDoc(doc(db, "friendships", reqDoc.id)); loadRequests(); };
+        container.appendChild(card);
+      }
+    }
+
+    async function openProfile(userId) {
+      switchTab("profile");
+      const isMe = userId === currentUser.uid;
+      if (isMe) document.getElementById("tab-me").classList.add("active");
+      const profileSnap = await getDoc(doc(db, "profiles", userId));
+      const profile = profileSnap.data();
+      const friendsSnap = await getDocs(query(collection(db, "friendships"), where("status", "==", "accepted")));
+      let isFriend = false;
+      friendsSnap.forEach(d => { const r = d.data(); if ((r.sender_id === currentUser.uid && r.receiver_id === userId) || (r.receiver_id === currentUser.uid && r.sender_id === userId)) isFriend = true; });
+      document.getElementById("upload-box").classList.toggle("hidden", !isMe);
+      document.getElementById("profile-header").innerHTML = `<div class="avatar" style="width:70px; height:70px; font-size:26px; margin:0 auto 10px;">${profile.full_name[0].toUpperCase()}</div><h3>${profile.full_name}</h3><p style="color:var(--muted); font-size:14px; margin:6px 0 12px;">${profile.bio}</p>${!isMe ? `<button class="btn-gray" id="prof-chat-btn">Envoyer un message</button>` : ""}`;
+      if (!isMe) document.getElementById("prof-chat-btn").onclick = () => openChat(userId, profile.full_name);
+      const postsSnap = await getDocs(query(collection(db, "posts"), where("user_id", "==", userId)));
+      const allPosts = [];
+      postsSnap.forEach(d => allPosts.push(d.data()));
+      allPosts.sort((a, b) => b.created_at - a.created_at);
+      const visiblePosts = allPosts.filter(p => isMe || p.privacy === "public" || (p.privacy === "friends" && isFriend));
+      const grid = document.getElementById("photos-container");
+      grid.innerHTML = visiblePosts.length ? "" : `<p style="color:var(--muted); grid-column: span 2;">Aucune publication visible.${!isMe && !isFriend ? " Devenez amis pour voir ses photos réservées aux amis." : ""}</p>`;
+      const icons = { public: "🌍", friends: "👥", private: "🔒" };
+      visiblePosts.forEach(p => { grid.innerHTML += `<div class="photo-item"><img src="${p.image_url}"><div class="photo-meta">${icons[p.privacy]} ${p.caption || ""}</div></div>`; });
+    }
+        document.getElementById("btn-upload").onclick = async () => {
+      const file = document.getElementById("post-file").files[0];
+      const caption = document.getElementById("post-caption").value.trim();
+      const privacy = document.getElementById("post-privacy").value;
+      if (!file) return alert("Choisissez une photo.");
+      const btn = document.getElementById("btn-upload");
+      btn.innerText = "Envoi en cours..."; btn.disabled = true;
+      try {
+        const formData = new FormData();
+        formData.append("file", file);
+        formData.append("upload_preset", UPLOAD_PRESET);
+        const res = await fetch(`https://cloudinary.com{CLOUD_NAME}/image/upload`, { method: "POST", body: formData });
+        const imgData = await res.json();
+        if (!imgData.secure_url) throw new Error("Échec de l'envoi de l'image");
+        await addDoc(collection(db, "posts"), { user_id: currentUser.uid, image_url: imgData.secure_url, caption, privacy, created_at: Date.now() });
+        document.getElementById("post-caption").value = ""; document.getElementById("post-file").value = "";
+        openProfile(currentUser.uid);
+      } catch (e) { alert("Erreur : " + e.message); } finally { btn.innerText = "Publier"; btn.disabled = false; }
+    };
+
+    function openChat(userId, name) {
+      switchTab("chat");
+      activeChatId = userId;
+      document.getElementById("chat-title").innerText = name;
+      const roomId = [currentUser.uid, userId].sort().join("_");
+      const q = query(collection(db, "chats", roomId, "messages"), orderBy("created_at", "asc"));
+      unsubscribeChat = onSnapshot(q, (snap) => {
+        const box = document.getElementById("chat-box");
+        box.innerHTML = "";
+        snap.forEach(d => { const m = d.data(); box.innerHTML += `<div class="msg ${m.sender_id === currentUser.uid ? "sent" : "received"}">${m.content}</div>`; });
+        box.scrollTop = box.scrollHeight;
+      });
+    }
+
+    document.getElementById("btn-send").onclick = async () => {
+      const input = document.getElementById("msg-input");
+      const content = input.value.trim();
+      if (!content || !activeChatId) return;
+      input.value = "";
+      const roomId = [currentUser.uid, activeChatId].sort().join("_");
+      await addDoc(collection(db, "chats", roomId, "messages"), { sender_id: currentUser.uid, content, created_at: Date.now() });
+    };
+  </script>
+</body>
+</html>
+
