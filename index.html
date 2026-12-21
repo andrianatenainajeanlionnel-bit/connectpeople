@@ -4,79 +4,110 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>ConnectPeople</title>
-  <link rel="manifest" href="/manifest.json">
-    <script>
+  <link rel="manifest" href="manifest.json">
+  <script>
     ["app", "auth", "firestore"].forEach(m => {
       document.write('<scr' + 'ipt src="https://www.' + 'gstatic' + '.com/firebasejs/10.12.2/firebase-' + m + '-compat.js"></scr' + 'ipt>');
     });
-    </script>
+  </script>
   <style>
-    :root { --primary: #1877f2; --bg: #f0f2f5; --card: #ffffff; --text: #1c1e21; --muted: #65676b; --border: #dddfe2; }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 40px; }
+    :root { --primary: #0095f6; --fb: #1877f2; --bg: #f8f9fa; --card: #ffffff; --text: #111827; --muted: #6b7280; --border: #e5e7eb; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; user-select: none; }
+    input, textarea, select { user-select: text; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 85px; overflow-x: hidden; }
     .hidden { display: none !important; }
-    header { background: var(--card); padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; }
-    .logo { font-size: 19px; font-weight: bold; color: var(--primary); }
-    .nav-btns button { background: none; border: none; margin-left: 10px; font-weight: 600; font-size: 14px; color: var(--muted); }
-    .nav-btns button.active { color: var(--primary); }
-    .container { max-width: 600px; margin: 15px auto; padding: 0 12px; }
-    .card { background: var(--card); padding: 16px; border-radius: 10px; margin-bottom: 12px; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
-    input, select { width: 100%; padding: 11px; margin-bottom: 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 15px; }
-    .btn { background: var(--primary); color: white; border: none; padding: 11px 16px; border-radius: 8px; font-weight: 600; width: 100%; font-size: 15px; }
-    .btn-sm { width: auto; padding: 7px 12px; font-size: 13px; }
-    .btn-gray { background: #e4e6eb; color: var(--text); border: none; padding: 7px 12px; border-radius: 8px; font-weight: 600; font-size: 13px; }
+
+    /* Animations fluides */
+    @keyframes slideIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    .view-anim { animation: slideIn 0.28s cubic-bezier(0.16, 1, 0.3, 1); }
+
+    /* Top Header App */
+    header { background: rgba(255,255,255,0.92); backdrop-filter: blur(10px); padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20; }
+    .logo { font-size: 22px; font-weight: 800; background: linear-gradient(45deg, #1877f2, #00c6ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; letter-spacing: -0.5px; }
+    .logout-btn { background: #fee2e2; color: #dc2626; border: none; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+
+    .container { max-width: 540px; margin: 14px auto; padding: 0 14px; }
+    .card { background: var(--card); padding: 16px; border-radius: 16px; margin-bottom: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.04); border: 1px solid rgba(0,0,0,0.04); transition: transform 0.15s ease; }
+    .card:active { transform: scale(0.985); }
+
+    input, select { width: 100%; padding: 12px 14px; margin-bottom: 10px; border: 1px solid var(--border); border-radius: 12px; font-size: 15px; background: #f9fafb; outline: none; }
+    input:focus { border-color: var(--primary); background: #fff; }
+    .btn { background: linear-gradient(135deg, #1877f2, #0095f6); color: white; border: none; padding: 12px 18px; border-radius: 12px; font-weight: 700; width: 100%; font-size: 15px; box-shadow: 0 4px 12px rgba(24,119,242,0.25); transition: opacity 0.2s; }
+    .btn:active { opacity: 0.85; }
+    .btn-sm { width: auto; padding: 8px 14px; font-size: 13px; border-radius: 20px; box-shadow: none; }
+    .btn-gray { background: #f3f4f6; color: var(--text); border: none; padding: 8px 14px; border-radius: 20px; font-weight: 600; font-size: 13px; }
+
+    /* Avatars & Photos de profil */
     .person-row { display: flex; align-items: center; justify-content: space-between; }
     .person-info { display: flex; align-items: center; flex: 1; }
-    .avatar { width: 50px; height: 50px; border-radius: 50%; background: var(--primary); color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 19px; margin-right: 12px; flex-shrink: 0; }
+    .avatar { width: 54px; height: 54px; border-radius: 50%; background: linear-gradient(135deg, #1877f2, #00c6ff); color: white; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 20px; margin-right: 12px; flex-shrink: 0; overflow: hidden; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* Grille Photos style Instagram */
     .photo-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
-    .photo-item { background: var(--card); border-radius: 8px; overflow: hidden; border: 1px solid var(--border); }
-    .photo-item img { width: 100%; height: 160px; object-fit: cover; display: block; }
-    .photo-meta { padding: 8px; font-size: 12px; }
-    .messages { height: 55vh; overflow-y: auto; border: 1px solid var(--border); padding: 10px; border-radius: 8px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px; }
-    .msg { padding: 9px 13px; border-radius: 16px; max-width: 78%; font-size: 14px; }
-    .msg.sent { background: var(--primary); color: white; align-self: flex-end; }
-    .msg.received { background: #e4e6eb; color: var(--text); align-self: flex-start; }
+    .photo-item { background: var(--card); border-radius: 14px; overflow: hidden; border: 1px solid var(--border); box-shadow: 0 2px 6px rgba(0,0,0,0.04); }
+    .photo-item img { width: 100%; height: 175px; object-fit: cover; display: block; }
+    .photo-meta { padding: 8px 10px; font-size: 12px; color: var(--text); font-weight: 500; }
+
+    /* Messagerie Mobile */
+    .messages { height: 56vh; overflow-y: auto; padding: 10px; border-radius: 14px; background: #f3f4f6; margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .msg { padding: 10px 14px; border-radius: 18px; max-width: 78%; font-size: 14px; line-height: 1.4; animation: slideIn 0.2s ease; }
+    .msg.sent { background: linear-gradient(135deg, #1877f2, #0095f6); color: white; align-self: flex-end; border-bottom-right-radius: 4px; }
+    .msg.received { background: #ffffff; color: var(--text); align-self: flex-start; border-bottom-left-radius: 4px; box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
+
+    /* Barre de navigation inférieure fixe */
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(255,255,255,0.96); backdrop-filter: blur(12px); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 8px 0 12px; z-index: 30; }
+    .nav-item { background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--muted); font-size: 11px; font-weight: 600; flex: 1; }
+    .nav-item span.ico { font-size: 20px; transition: transform 0.2s; }
+    .nav-item.active { color: var(--fb); }
+    .nav-item.active span.ico { transform: scale(1.15); }
   </style>
 </head>
 <body>
-  <div id="auth-screen" class="container" style="margin-top: 50px;">
-    <div class="card">
-      <h2 style="color:var(--primary); margin-bottom:6px;">ConnectPeople</h2>
-      <p style="color:var(--muted); font-size:14px; margin-bottom:16px;">Connectez-vous ou créez un compte pour accéder aux profils.</p>
+  <div id="auth-screen" class="container view-anim" style="margin-top: 40px;">
+    <div class="card" style="padding: 24px;">
+      <div class="logo" style="font-size: 28px; text-align:center; margin-bottom:6px;">ConnectPeople</div>
+      <p style="color:var(--muted); font-size:14px; text-align:center; margin-bottom:20px;">Retrouvez vos amis et partagez vos moments</p>
       <input type="text" id="auth-name" placeholder="Nom complet (inscription)">
       <input type="text" id="auth-bio" placeholder="Ville ou bio courte (inscription)">
       <input type="email" id="auth-email" placeholder="Adresse e-mail">
       <input type="password" id="auth-pass" placeholder="Mot de passe (6 caractères min.)">
-      <button class="btn" id="btn-login" style="margin-bottom:8px;">Se connecter</button>
-      <button class="btn btn-gray" id="btn-signup" style="width:100%; padding:11px;">Créer un nouveau compte</button>
+      <button class="btn" id="btn-login" style="margin-bottom:10px;">Se connecter</button>
+      <button class="btn btn-gray" id="btn-signup" style="width:100%; padding:12px; border-radius:12px;">Créer un nouveau compte</button>
     </div>
   </div>
+
   <div id="app-screen" class="hidden">
     <header>
       <div class="logo" id="nav-logo">ConnectPeople</div>
-      <div class="nav-btns">
-        <button id="tab-people" class="active">Personnes</button>
-        <button id="tab-requests">Demandes</button>
-        <button id="tab-me">Profil</button>
-        <button id="btn-logout" style="color:#d93025;">Quitter</button>
-      </div>
+      <button class="logout-btn" id="btn-logout">Déconnexion</button>
     </header>
+
     <div class="container">
-      <div id="view-people">
-        <input type="text" id="search-box" placeholder="Rechercher une personne...">
+      <div id="view-people" class="view-anim">
+        <input type="text" id="search-box" placeholder="🔍 Rechercher une personne...">
         <div id="people-container">Chargement...</div>
       </div>
-      <div id="view-requests" class="hidden">
-        <h3 style="margin-bottom:12px;">Demandes d'amis</h3>
+
+      <div id="view-requests" class="hidden view-anim">
+        <h3 style="margin-bottom:12px; font-size:18px;">Demandes d'amis</h3>
         <div id="requests-container"></div>
       </div>
-      <div id="view-profile" class="hidden">
+
+      <div id="view-profile" class="hidden view-anim">
         <button class="btn-gray" id="btn-back-profile" style="margin-bottom:12px;">← Retour</button>
         <div id="profile-header" class="card" style="text-align:center;"></div>
+
+        <div id="avatar-box" class="card hidden">
+          <h4 style="margin-bottom:8px; font-size:15px;">Changer ma photo de profil</h4>
+          <input type="file" id="avatar-file" accept="image/*">
+          <button class="btn btn-gray" id="btn-avatar" style="width:100%; border-radius:12px;">Mettre à jour la photo de profil</button>
+        </div>
+
         <div id="upload-box" class="card hidden">
-          <h4 style="margin-bottom:10px;">Publier une photo</h4>
+          <h4 style="margin-bottom:8px; font-size:15px;">Publier une photo</h4>
           <input type="file" id="post-file" accept="image/*">
-          <input type="text" id="post-caption" placeholder="Légende...">
+          <input type="text" id="post-caption" placeholder="Écrire une légende...">
           <select id="post-privacy">
             <option value="public">🌍 Public (Tout le monde sur mon profil)</option>
             <option value="friends">👥 Amis acceptés uniquement</option>
@@ -84,68 +115,76 @@
           </select>
           <button class="btn" id="btn-upload">Publier</button>
         </div>
-        <h4 style="margin: 12px 0 8px;">Publications</h4>
+
+        <h4 style="margin: 14px 0 8px; font-size:16px;">Publications</h4>
         <div id="photos-container" class="photo-grid"></div>
       </div>
-      <div id="view-chat" class="hidden">
+
+      <div id="view-chat" class="hidden view-anim">
         <button class="btn-gray" id="btn-back-chat" style="margin-bottom:12px;">← Retour</button>
         <div class="card">
-          <h3 id="chat-title" style="margin-bottom:10px;">Discussion</h3>
+          <h3 id="chat-title" style="margin-bottom:10px; font-size:17px;">Discussion</h3>
           <div id="chat-box" class="messages"></div>
           <div style="display:flex; gap:8px;">
-            <input type="text" id="msg-input" placeholder="Votre message..." style="margin:0;">
+            <input type="text" id="msg-input" placeholder="Message..." style="margin:0;">
             <button class="btn btn-sm" id="btn-send">Envoyer</button>
           </div>
         </div>
       </div>
     </div>
+
+    <nav class="bottom-nav">
+      <button class="nav-item active" id="tab-people"><span class="ico">👥</span><span>Personnes</span></button>
+      <button class="nav-item" id="tab-requests"><span class="ico">🔔</span><span>Demandes</span></button>
+      <button class="nav-item" id="tab-me"><span class="ico">👤</span><span>Mon Profil</span></button>
+    </nav>
   </div>
-    <script>
+
+  <script>
     const firebaseConfig = {
       apiKey: "AIzaSyCgPLHxP8SFIzlkpwkWDGsHcendhS-ndzI",
-      authDomain: "connectpeople-a8e4d." + "firebaseapp.com",
+      authDomain: "connectpeople-a8e4d." + "firebaseapp" + ".com",
       projectId: "connectpeople-a8e4d",
-      storageBucket: "connectpeople-a8e4d." + "firebasestorage.app",
+      storageBucket: "connectpeople-a8e4d." + "firebasestorage" + ".app",
       messagingSenderId: "538469365098",
       appId: "1:538469365098:web:450e49a810cd7e38c1e113"
     };
 
     firebase.initializeApp(firebaseConfig);
-    const auth = firebase.auth();
-    const db = firebase.firestore();
-    const CLOUD_NAME = "fnv8useb";
-    const UPLOAD_PRESET = "connectpeople";
+    const auth = firebase.auth(), db = firebase.firestore();
+    const CLOUD_NAME = "fnv8useb", UPLOAD_PRESET = "connectpeople";
     let currentUser = null, activeChatId = null, unsubChat = null;
 
+    function renderAvatar(p, size = 54) {
+      const style = `width:${size}px; height:${size}px; font-size:${Math.round(size/2.6)}px; ${size > 60 ? 'margin:0 auto 10px;' : ''}`;
+      return p.avatar_url ? `<div class="avatar" style="${style}"><img src="${p.avatar_url}"></div>` : `<div class="avatar" style="${style}">${p.full_name[0].toUpperCase()}</div>`;
+    }
+
+    async function uploadToCloud(file) {
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("upload_preset", UPLOAD_PRESET);
+      const url = "https://" + "api." + "cloudinary" + ".com/v1_1/" + CLOUD_NAME + "/image/upload";
+      const res = await fetch(url, { method: "POST", body: fd });
+      const data = await res.json();
+      if (!data.secure_url) throw new Error("Échec de l'envoi");
+      return data.secure_url;
+    }
+
     auth.onAuthStateChanged((user) => {
-      if (user) {
-        currentUser = user;
-        document.getElementById("auth-screen").classList.add("hidden");
-        document.getElementById("app-screen").classList.remove("hidden");
-        switchTab("people");
-      } else {
-        currentUser = null;
-        document.getElementById("app-screen").classList.add("hidden");
-        document.getElementById("auth-screen").classList.remove("hidden");
-      }
+      if (user) { currentUser = user; document.getElementById("auth-screen").classList.add("hidden"); document.getElementById("app-screen").classList.remove("hidden"); switchTab("people"); }
+      else { currentUser = null; document.getElementById("app-screen").classList.add("hidden"); document.getElementById("auth-screen").classList.remove("hidden"); }
     });
 
     document.getElementById("btn-signup").onclick = async () => {
-      const name = document.getElementById("auth-name").value.trim();
-      const bio = document.getElementById("auth-bio").value.trim() || "Membre ConnectPeople";
-      const email = document.getElementById("auth-email").value.trim();
-      const pass = document.getElementById("auth-pass").value;
+      const name = document.getElementById("auth-name").value.trim(), bio = document.getElementById("auth-bio").value.trim() || "Membre ConnectPeople", email = document.getElementById("auth-email").value.trim(), pass = document.getElementById("auth-pass").value;
       if (!name || !email || pass.length < 6) return alert("Nom, e-mail et mot de passe (6 car. min.) requis.");
-      try {
-        const cred = await auth.createUserWithEmailAndPassword(email, pass);
-        await db.collection("profiles").doc(cred.user.uid).set({ full_name: name, bio: bio, created_at: Date.now() });
-      } catch (e) { alert("Erreur : " + e.message); }
+      try { const cred = await auth.createUserWithEmailAndPassword(email, pass); await db.collection("profiles").doc(cred.user.uid).set({ full_name: name, bio, created_at: Date.now() }); }
+      catch (e) { alert("Erreur : " + e.message); }
     };
 
     document.getElementById("btn-login").onclick = async () => {
-      const email = document.getElementById("auth-email").value.trim();
-      const pass = document.getElementById("auth-pass").value;
-      try { await auth.signInWithEmailAndPassword(email, pass); }
+      try { await auth.signInWithEmailAndPassword(document.getElementById("auth-email").value.trim(), document.getElementById("auth-pass").value); }
       catch (e) { alert("Erreur : " + e.message); }
     };
 
@@ -170,12 +209,9 @@
 
     async function loadPeople() {
       const q = document.getElementById("search-box").value.toLowerCase();
-      const pSnap = await db.collection("profiles").get();
-      const fSnap = await db.collection("friendships").get();
-      const rels = [];
+      const pSnap = await db.collection("profiles").get(), fSnap = await db.collection("friendships").get(), rels = [];
       fSnap.forEach(d => rels.push({ id: d.id, ...d.data() }));
-      const box = document.getElementById("people-container");
-      box.innerHTML = "";
+      const box = document.getElementById("people-container"); box.innerHTML = "";
       pSnap.forEach(doc => {
         if (doc.id === currentUser.uid) return;
         const p = { id: doc.id, ...doc.data() };
@@ -183,15 +219,14 @@
         const rel = rels.find(r => (r.sender_id === currentUser.uid && r.receiver_id === p.id) || (r.receiver_id === currentUser.uid && r.sender_id === p.id));
         let btn = `<button class="btn btn-sm add-btn">+ Ajouter</button>`;
         if (rel) {
-          if (rel.status === "accepted") btn = `<span style="font-size:12px; color:#1877f2; font-weight:bold;">Amis ✓</span>`;
+          if (rel.status === "accepted") btn = `<span style="font-size:12px; color:#1877f2; font-weight:700;">Amis ✓</span>`;
           else if (rel.sender_id === currentUser.uid) btn = `<button class="btn-gray" disabled>Envoyée</button>`;
           else btn = `<button class="btn btn-sm acc-btn">Accepter</button>`;
         }
-        const card = document.createElement("div");
-        card.className = "card person-row";
-        card.innerHTML = `<div class="person-info"><div class="avatar">${p.full_name[0].toUpperCase()}</div><div><h4 style="font-size:15px;">${p.full_name}</h4><p style="font-size:13px; color:var(--muted);">${p.bio}</p></div></div><div style="display:flex; gap:6px; align-items:center;">${btn}<button class="btn-gray chat-btn">💬</button></div>`;
+        const card = document.createElement("div"); card.className = "card person-row";
+        card.innerHTML = `<div class="person-info">${renderAvatar(p)}<div><h4 style="font-size:15px;">${p.full_name}</h4><p style="font-size:13px; color:var(--muted);">${p.bio}</p></div></div><div style="display:flex; gap:6px; align-items:center;">${btn}<button class="btn-gray chat-btn">💬</button></div>`;
         card.querySelector(".person-info").onclick = () => openProfile(p.id);
-        card.querySelector(".chat-btn").onclick = () => openChat(p.id, p.full_name);
+            card.querySelector(".chat-btn").onclick = () => openChat(p.id, p.full_name);
         if (card.querySelector(".add-btn")) card.querySelector(".add-btn").onclick = async () => { await db.collection("friendships").add({ sender_id: currentUser.uid, receiver_id: p.id, status: "pending" }); loadPeople(); };
         if (card.querySelector(".acc-btn")) card.querySelector(".acc-btn").onclick = async () => { await db.collection("friendships").doc(rel.id).update({ status: "accepted" }); loadPeople(); };
         box.appendChild(card);
@@ -201,14 +236,11 @@
     async function loadRequests() {
       const snap = await db.collection("friendships").where("receiver_id", "==", currentUser.uid).where("status", "==", "pending").get();
       const box = document.getElementById("requests-container");
-      box.innerHTML = snap.empty ? "<p style='color:var(--muted);'>Aucune demande en attente.</p>" : "";
+      box.innerHTML = snap.empty ? "Aucune demande en attente." : "";
       for (const reqDoc of snap.docs) {
-        const req = reqDoc.data();
-        const sSnap = await db.collection("profiles").doc(req.sender_id).get();
-        const sender = sSnap.data();
-        const card = document.createElement("div");
-        card.className = "card person-row";
-        card.innerHTML = `<div><h4>${sender.full_name}</h4><p style="font-size:13px; color:var(--muted);">${sender.bio}</p></div><div style="display:flex; gap:6px;"><button class="btn btn-sm ok-btn">Accepter</button><button class="btn-gray no-btn">Refuser</button></div>`;
+        const req = reqDoc.data(), sSnap = await db.collection("profiles").doc(req.sender_id).get(), sender = sSnap.data();
+        const card = document.createElement("div"); card.className = "card person-row";
+        card.innerHTML = `<div class="person-info">${renderAvatar(sender)}<div><h4>${sender.full_name}</h4><p style="font-size:13px; color:var(--muted);">${sender.bio}</p></div></div><div style="display:flex; gap:6px;"><button class="btn btn-sm ok-btn">Accepter</button><button class="btn-gray no-btn">Refuser</button></div>`;
         card.querySelector(".ok-btn").onclick = async () => { await db.collection("friendships").doc(reqDoc.id).update({ status: "accepted" }); loadRequests(); };
         card.querySelector(".no-btn").onclick = async () => { await db.collection("friendships").doc(reqDoc.id).delete(); loadRequests(); };
         box.appendChild(card);
@@ -219,16 +251,16 @@
       switchTab("profile");
       const isMe = userId === currentUser.uid;
       if (isMe) document.getElementById("tab-me").classList.add("active");
-      const pSnap = await db.collection("profiles").doc(userId).get();
-      const profile = pSnap.data();
+      const pSnap = await db.collection("profiles").doc(userId).get(), profile = pSnap.data();
       const fSnap = await db.collection("friendships").where("status", "==", "accepted").get();
       let isFriend = false;
       fSnap.forEach(d => { const r = d.data(); if ((r.sender_id === currentUser.uid && r.receiver_id === userId) || (r.receiver_id === currentUser.uid && r.sender_id === userId)) isFriend = true; });
       document.getElementById("upload-box").classList.toggle("hidden", !isMe);
-      document.getElementById("profile-header").innerHTML = `<div class="avatar" style="width:70px; height:70px; font-size:26px; margin:0 auto 10px;">${profile.full_name[0].toUpperCase()}</div><h3>${profile.full_name}</h3><p style="color:var(--muted); font-size:14px; margin:6px 0 12px;">${profile.bio}</p>${!isMe ? `<button class="btn-gray" id="prof-chat-btn">Envoyer un message</button>` : ""}`;
+      document.getElementById("avatar-box").classList.toggle("hidden", !isMe);
+      document.getElementById("profile-header").innerHTML = `${renderAvatar(profile, 84)}<h3 style="font-size:19px;">${profile.full_name}</h3><p style="color:var(--muted); font-size:14px; margin:4px 0 12px;">${profile.bio}</p>${!isMe ? `<button class="btn-gray" id="prof-chat-btn">Envoyer un message</button>` : ""}`;
       if (!isMe) document.getElementById("prof-chat-btn").onclick = () => openChat(userId, profile.full_name);
       const postsSnap = await db.collection("posts").where("user_id", "==", userId).get();
-      const all = [];
+      const all = new Array();
       postsSnap.forEach(d => all.push(d.data()));
       all.sort((a, b) => b.created_at - a.created_at);
       const vis = all.filter(p => isMe || p.privacy === "public" || (p.privacy === "friends" && isFriend));
@@ -238,43 +270,34 @@
       vis.forEach(p => { grid.innerHTML += `<div class="photo-item"><img src="${p.image_url}"><div class="photo-meta">${icons[p.privacy]} ${p.caption || ""}</div></div>`; });
     }
 
+    document.getElementById("btn-avatar").onclick = async () => {
+      const file = document.getElementById("avatar-file").files.item(0);
+      if (!file) return alert("Choisissez une photo de profil.");
+      const btn = document.getElementById("btn-avatar"); btn.innerText = "Mise à jour..."; btn.disabled = true;
+      try { const url = await uploadToCloud(file); await db.collection("profiles").doc(currentUser.uid).update({ avatar_url: url }); document.getElementById("avatar-file").value = ""; openProfile(currentUser.uid); }
+      catch (e) { alert("Erreur : " + e.message); } finally { btn.innerText = "Mettre à jour la photo de profil"; btn.disabled = false; }
+    };
+
     document.getElementById("btn-upload").onclick = async () => {
-      const file = document.getElementById("post-file").files[0];
-      const caption = document.getElementById("post-caption").value.trim();
-      const privacy = document.getElementById("post-privacy").value;
+      const file = document.getElementById("post-file").files.item(0), caption = document.getElementById("post-caption").value.trim(), privacy = document.getElementById("post-privacy").value;
       if (!file) return alert("Choisissez une photo.");
-      const btn = document.getElementById("btn-upload");
-      btn.innerText = "Envoi en cours..."; btn.disabled = true;
-      try {
-        const fd = new FormData();
-        fd.append("file", file);
-        fd.append("upload_preset", UPLOAD_PRESET);
-              const url = "https://" + "api." + "cloudinary" + ".com/v1_1/" + CLOUD_NAME + "/image/upload";
-        const res = await fetch(url, { method: "POST", body: fd });
-        const imgData = await res.json();
-        if (!imgData.secure_url) throw new Error("Échec de l'envoi");
-        await db.collection("posts").add({ user_id: currentUser.uid, image_url: imgData.secure_url, caption, privacy, created_at: Date.now() });
-        document.getElementById("post-caption").value = ""; document.getElementById("post-file").value = "";
-        openProfile(currentUser.uid);
-      } catch (e) { alert("Erreur : " + e.message); } finally { btn.innerText = "Publier"; btn.disabled = false; }
+      const btn = document.getElementById("btn-upload"); btn.innerText = "Publication..."; btn.disabled = true;
+      try { const url = await uploadToCloud(file); await db.collection("posts").add({ user_id: currentUser.uid, image_url: url, caption, privacy, created_at: Date.now() }); document.getElementById("post-caption").value = ""; document.getElementById("post-file").value = ""; openProfile(currentUser.uid); }
+      catch (e) { alert("Erreur : " + e.message); } finally { btn.innerText = "Publier"; btn.disabled = false; }
     };
 
     function openChat(userId, name) {
-      switchTab("chat");
-      activeChatId = userId;
-      document.getElementById("chat-title").innerText = name;
+      switchTab("chat"); activeChatId = userId; document.getElementById("chat-title").innerText = name;
       const roomId = [currentUser.uid, userId].sort().join("_");
       unsubChat = db.collection("chats").doc(roomId).collection("messages").orderBy("created_at", "asc").onSnapshot((snap) => {
-        const box = document.getElementById("chat-box");
-        box.innerHTML = "";
+        const box = document.getElementById("chat-box"); box.innerHTML = "";
         snap.forEach(d => { const m = d.data(); box.innerHTML += `<div class="msg ${m.sender_id === currentUser.uid ? "sent" : "received"}">${m.content}</div>`; });
         box.scrollTop = box.scrollHeight;
       });
     }
 
     document.getElementById("btn-send").onclick = async () => {
-      const input = document.getElementById("msg-input");
-      const content = input.value.trim();
+      const input = document.getElementById("msg-input"), content = input.value.trim();
       if (!content || !activeChatId) return;
       input.value = "";
       const roomId = [currentUser.uid, activeChatId].sort().join("_");
