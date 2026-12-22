@@ -9,12 +9,8 @@
   "start_url": "/",
   "theme_color": "#1877f2",
   "description": "Reseau social pour se faire des amis et partager des photos",
-  "icons": [
-    {
-      "src": "/file_000000004b38820b8a3e3e99c3fed9bd.png",
-      
-      "sizes": "512x512",
-      "type": "image/png"
-    }
-  ]
-}
+    "icons": [
+    { "src": "/file_00000000a60c820bb8c62af1b0494662.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/file_00000000a60c820bb8c62af1b0494662.png", "sizes": "512x512", "type": "image/png" }
+    ]
+  
