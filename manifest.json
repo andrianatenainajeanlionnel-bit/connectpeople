@@ -1,5 +1,5 @@
 {
-  "background_color": "#ffffff",
+    "background_color": "#040b3c",
   "dir": "ltr",
   "display": "standalone",
   "name": "ConnectPeople",
@@ -7,7 +7,7 @@
   "scope": "/",
   "short_name": "ConnectPeople",
   "start_url": "/",
-  "theme_color": "#1877f2",
+  "theme_color": "#040b3c",
   "description": "Reseau social pour se faire des amis et partager des photos",
     "icons": [
     { "src": "/file_00000000a60c820bb8c62af1b0494662.png", "sizes": "192x192", "type": "image/png" },
