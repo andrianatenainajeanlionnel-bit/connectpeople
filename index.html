@@ -112,6 +112,14 @@
     .nav-btn span.i { font-size: 20px; }
     .nav-btn.active { color: var(--fb); }
     .red-badge { position: absolute; top: 2px; right: 18%; background: #e41e3f; color: #fff; font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 10px; border: 2px solid #fff; }
+      /* Menu Facebook Complet (Grille 2 colonnes) */
+    .fb-menu-page { background: #18191a; color: #e4e6eb; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+    .fb-menu-card { background: #242526; border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
+    .fb-menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
+    .fb-tile { background: #242526; border-radius: 12px; padding: 14px 12px; display: flex; flex-direction: column; gap: 6px; cursor: pointer; }
+    .fb-tile span.ico { font-size: 22px; }
+    .fb-tile strong { font-size: 14px; color: #e4e6eb; font-weight: 600; }
+    .fb-acc-item { background: #242526; border-radius: 10px; padding: 13px 14px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; font-weight: 600; font-size: 15px; cursor: pointer; }
   </style>
 </head>
 <body>
@@ -266,45 +274,94 @@
       </div>
 
       <!-- 6. PARAMÈTRES COMPLETS -->
+            <!-- 6. MENU & PARAMÈTRES STYLE FACEBOOK -->
       <div id="view-settings" class="hidden anim">
-        <button class="btn-gray" id="btn-back-settings" style="margin-bottom:10px;">← Retour</button>
-        <h3 style="margin-bottom:12px; font-size:19px;">Paramètres</h3>
-        <div class="card pad">
-          <h4 style="margin-bottom:8px; font-size:15px;">Informations personnelles</h4>
-          <input type="text" id="set-name" placeholder="Votre nom complet">
-          <input type="text" id="set-bio" placeholder="Votre ville ou bio">
-          <button class="btn" id="btn-save-info">Enregistrer</button>
-        </div>
-        <div class="card pad">
-          <h4 style="margin-bottom:8px; font-size:15px;">Photo de profil & couverture</h4>
-          <input type="file" id="avatar-file" accept="image/*" class="hidden">
-          <div class="picker-row">
-            <div class="plus-picker" onclick="document.getElementById('avatar-file').click()">+</div>
-            <button class="btn-gray" id="btn-avatar" style="flex:1;">Mettre à jour photo de profil</button>
+        <div class="fb-menu-page">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <button id="btn-back-settings" style="background:none; border:none; color:#e4e6eb; font-size:22px; font-weight:bold;">‹</button>
+              <h2 style="font-size:22px;">Menu</h2>
+            </div>
+            <button onclick="switchTab('people')" style="background:#3a3b3c; border:none; color:#e4e6eb; width:36px; height:36px; border-radius:50%; font-size:16px;">🔍</button>
           </div>
-          <input type="file" id="cover-file" accept="image/*" class="hidden">
-          <div class="picker-row" style="margin-bottom:0;">
-            <div class="plus-picker" onclick="document.getElementById('cover-file').click()">+</div>
-            <button class="btn-gray" id="btn-cover" style="flex:1;">Mettre à jour photo de couverture</button>
-          </div>
-        </div>
-        <div class="card pad">
-          <h4 style="margin-bottom:8px; font-size:15px;">Confidentialité</h4>
-          <button class="btn-gray" id="btn-lock-toggle" style="width:100%; background:#e7f3ff; color:var(--fb);">🔒 Verrouiller / Déverrouiller mon profil</button>
-        </div>
-        <div class="card pad">
-          <h4 style="margin-bottom:8px; font-size:15px;">Sécurité</h4>
-          <input type="password" id="set-new-pass" placeholder="Nouveau mot de passe (6 car. min.)">
-          <button class="btn-gray" id="btn-change-pass" style="width:100%;">Changer le mot de passe</button>
-        </div>
-        <div class="card pad">
-                    <button class="btn-gray" id="btn-open-privacy" style="width:100%; margin-bottom:10px;">📜 Politique de confidentialité</button>
-          <button class="btn-red" id="btn-logout" style="margin-bottom:10px;">Se déconnecter</button>
-          <button class="btn-red" id="btn-delete-account" style="background:#dc2626; color:#fff;">🗑️ Supprimer définitivement mon compte</button>
-                  </div>
-      </div>
-    </div>
 
+          <div class="fb-menu-card" onclick="openProfile(currentUser.uid)">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div id="menu-user-av"></div>
+              <div>
+                <strong id="menu-user-name" style="font-size:16px; display:block;">Mon Profil</strong>
+                <span style="font-size:12px; color:#b0b3b8;">Voir votre profil</span>
+              </div>
+            </div>
+            <span style="background:#3a3b3c; width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center;">⌄</span>
+          </div>
+
+          <div class="fb-menu-card" id="btn-switch-account">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span style="font-size:20px;">🔄</span>
+              <strong style="font-size:15px;">Changer de compte</strong>
+            </div>
+            <span>⌄</span>
+          </div>
+
+          <div class="fb-menu-card" id="btn-menu-invite">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span style="font-size:20px;">🩷</span>
+              <strong style="font-size:15px;">Inviter des ami(e)s</strong>
+            </div>
+          </div>
+
+          <div class="fb-menu-grid">
+            <div class="fb-tile" onclick="openProfile(currentUser.uid)"><span class="ico">📊</span><strong>Tableau de bord Creator</strong></div>
+            <div class="fb-tile" onclick="switchTab('messages')"><span class="ico">💬</span><strong>Messages</strong></div>
+            <div class="fb-tile" onclick="switchTab('people')"><span class="ico">👥</span><strong>Groupes</strong></div>
+            <div class="fb-tile" onclick="switchTab('people')"><span class="ico">🏪</span><strong>Marketplace</strong></div>
+            <div class="fb-tile" onclick="switchTab('people')"><span class="ico">🧑‍🤝‍🧑</span><strong>Ami(e)s</strong></div>
+            <div class="fb-tile" onclick="switchTab('videos')"><span class="ico">🎬</span><strong>Reels</strong></div>
+            <div class="fb-tile" onclick="alert('Assistant IA ConnectPeople : Bientôt disponible !')"><span class="ico">🌀</span><strong>Assistant IA</strong></div>
+            <div class="fb-tile" onclick="openProfile(currentUser.uid)"><span class="ico">🚩</span><strong>Pages</strong></div>
+            <div class="fb-tile" onclick="openProfile(currentUser.uid)"><span class="ico">🔖</span><strong>Enregistrements</strong></div>
+            <div class="fb-tile" onclick="openProfile(currentUser.uid)"><span class="ico">🕒</span><strong>Souvenirs</strong></div>
+            <div class="fb-tile" onclick="switchTab('people')"><span class="ico">🎁</span><strong>Anniversaires</strong></div>
+            <div class="fb-tile" onclick="switchTab('people')"><span class="ico">📅</span><strong>Événements</strong></div>
+            <div class="fb-tile" onclick="switchTab('people')"><span class="ico">📰</span><strong>Fils</strong></div>
+            <div class="fb-tile" onclick="switchTab('people')"><span class="ico">📸</span><strong>Stories 24h</strong></div>
+          </div>
+
+          <div class="fb-acc-item" onclick="document.getElementById('sub-privacy-box').classList.toggle('hidden')">
+            <span>⚙️ Paramètres et confidentialité</span><span>⌄</span>
+          </div>
+          <div id="sub-privacy-box" class="hidden" style="background:#242526; padding:12px; border-radius:10px; margin-bottom:10px;">
+            <input type="text" id="set-name" placeholder="Votre nom complet">
+            <input type="text" id="set-bio" placeholder="Votre ville ou bio">
+            <button class="btn" id="btn-save-info" style="margin-bottom:10px;">Enregistrer mes infos</button>
+            <input type="file" id="avatar-file" accept="image/*" class="hidden">
+            <div class="picker-row">
+              <div class="plus-picker" onclick="document.getElementById('avatar-file').click()">+</div>
+              <button class="btn-gray" id="btn-avatar" style="flex:1;">Changer photo de profil</button>
+            </div>
+            <input type="file" id="cover-file" accept="image/*" class="hidden">
+            <div class="picker-row">
+              <div class="plus-picker" onclick="document.getElementById('cover-file').click()">+</div>
+              <button class="btn-gray" id="btn-cover" style="flex:1;">Changer couverture</button>
+            </div>
+            <button class="btn-gray" id="btn-lock-toggle" style="width:100%; margin-bottom:8px;">🔒 Verrouiller / Déverrouiller profil</button>
+            <input type="password" id="set-new-pass" placeholder="Nouveau mot de passe (6 car. min.)">
+            <button class="btn-gray" id="btn-change-pass" style="width:100%; margin-bottom:8px;">🔑 Changer mot de passe</button>
+            <button class="btn-gray" id="btn-open-privacy" style="width:100%; margin-bottom:8px;">📜 Politique de confidentialité</button>
+            <button class="btn-red" id="btn-delete-account" style="background:#dc2626; color:#fff;">🗑️ Supprimer définitivement mon compte</button>
+          </div>
+
+          <div class="fb-acc-item" onclick="alert('Centre d’aide ConnectPeople : Pour toute assistance ou signalement, contactez l’administrateur ou consultez notre Politique de confidentialité.')">
+            <span>❓ Aide et assistance</span><span>⌄</span>
+          </div>
+
+          <div class="fb-acc-item" id="btn-add-account">
+            <span>👤+ Ajouter un compte</span>
+          </div>
+          <button class="btn-gray" id="btn-logout" style="width:100%; background:#3a3b3c; color:#fff; padding:12px; font-size:15px; margin-top:4px;">Déconnexion</button>
+        </div>
+      </div>
     <nav class="bottom-nav">
       <button class="nav-btn active" id="tab-messages"><span class="i">💬</span><span class="red-badge hidden" id="badge-msg">0</span><span>Messages</span></button>
       <button class="nav-btn" id="tab-people"><span class="i">👥</span><span>Personnes</span></button>
@@ -621,7 +678,18 @@
       } finally { setLoading(false); }
     }
 
-    async function openSettings() { switchTab("settings"); const snap = await db.collection("profiles").doc(currentUser.uid).get(), d = snap.data() || {}; document.getElementById("set-name").value = d.full_name || ""; document.getElementById("set-bio").value = d.bio || ""; }
+        async function openSettings() {
+      switchTab("settings");
+      document.getElementById("menu-user-name").innerText = myProfile.full_name || "Mon Profil";
+      document.getElementById("menu-user-av").innerHTML = avHtml(myProfile, false, false);
+      const snap = await db.collection("profiles").doc(currentUser.uid).get(), d = snap.data() || {};
+      document.getElementById("set-name").value = d.full_name || "";
+      document.getElementById("set-bio").value = d.bio || "";
+    }
+    document.getElementById("btn-menu-invite").onclick = () => document.getElementById("btn-invite-app").click();
+    document.getElementById("btn-switch-account").onclick = () => { if (confirm("Voulez-vous vous déconnecter pour changer de compte ?")) auth.signOut(); };
+    document.getElementById("btn-add-account").onclick = () => { if (confirm("Voulez-vous vous déconnecter pour créer ou ajouter un autre compte ?")) auth.signOut(); };
+      
     document.getElementById("btn-save-info").onclick = async () => { const name = document.getElementById("set-name").value.trim(), bio = document.getElementById("set-bio").value.trim(); if (!name) return alert("Nom requis."); setLoading(true); await db.collection("profiles").doc(currentUser.uid).update({ full_name: name, bio }); myProfile.full_name = name; myProfile.bio = bio; setLoading(false); alert("Enregistré !"); };
     document.getElementById("btn-avatar").onclick = async () => { const f = document.getElementById("avatar-file").files.item(0); if (!f) return alert("Appuyez sur + pour choisir une photo."); const res = await uploadMedia(f, "image"); await db.collection("profiles").doc(currentUser.uid).update({ avatar_url: res.url }); myProfile.avatar_url = res.url; openProfile(currentUser.uid); };
     document.getElementById("btn-cover").onclick = async () => { const f = document.getElementById("cover-file").files.item(0); if (!f) return alert("Appuyez sur + pour choisir une couverture."); const res = await uploadMedia(f, "image"); await db.collection("profiles").doc(currentUser.uid).update({ cover_url: res.url }); openProfile(currentUser.uid); };
