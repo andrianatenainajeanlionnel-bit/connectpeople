@@ -902,14 +902,16 @@
           }
         });
 
-        // Compter les messages non lus par expéditeur
+                // Compter les messages non lus par ami dans chaque salle de chat
         const unreadByUser = {};
-        msgSnap.forEach(d => {
-          const m = d.data();
-          if (m.seen === false || m.read === false) {
-            unreadByUser[m.sender_id] = (unreadByUser[m.sender_id] || 0) + 1;
-          }
-        });
+        for (const fid of friendIds) {
+          const roomId = [currentUser.uid, fid].sort().join("_");
+          const mSnap = await db.collection("chats").doc(roomId).collection("messages").where("seen", "==", false).get();
+          let uCount = 0;
+          mSnap.forEach(md => { if (md.data().sender_id === fid) uCount++; });
+          if (uCount > 0) unreadByUser[fid] = uCount;
+         }
+       });
 
         const friendIds = new Set();
         fSnap.forEach(d => {
@@ -959,41 +961,58 @@
       try { const stream = await navigator.mediaDevices.getUserMedia({ audio: true }); mediaRecorder = new MediaRecorder(stream); audioChunks = new Array(); mediaRecorder.ondataavailable = ev => audioChunks.push(ev.data); mediaRecorder.onstop = async () => { const blob = new Blob(audioChunks, { type: "audio/webm" }); const res = await uploadMedia(blob, "video"); await sendChatPayload({ audio: res.url }); stream.getTracks().forEach(t => t.stop()); }; mediaRecorder.start(); document.getElementById("btn-rec-audio").innerText = "⏹️"; } catch (err) { alert("Autorisez le micro pour envoyer un vocal."); }
     };
 
-    async function sendChatPayload(extra) { if (!activeChatId) return; const roomId = [currentUser.uid, activeChatId].sort().join("_"); const data = { sender_id: currentUser.uid, created_at: Date.now(), ...extra }; if (isEphemeral) data.expires_at = Date.now() + 86400000; await db.collection("chats").doc(roomId).collection("messages").add(data); }
+        async function sendChatPayload(extra) {
+      if (!activeChatId) return;
+      const inp = document.getElementById("msg-input");
+      const text = inp.value.trim();
+      if (!text && !extra) return;
+      inp.value = "";
+      const roomId = [currentUser.uid, activeChatId].sort().join("_");
+      await db.collection("chats").doc(roomId).collection("messages").add({
+        sender_id: currentUser.uid,
+        receiver_id: activeChatId,
+        text: text,
+        seen: false,
+        created_at: Date.now(),
+        ...(extra || {})
+      });
+    }
 
-        function openChat(uid, name) {
-      activeChatUser = uid;
-      document.getElementById("chat-modal").classList.remove("hidden");
-      document.getElementById("chat-title").innerText = name;
-      if (chatUnsub) chatUnsub();
-      chatUnsub = db.collection("messages").orderBy("created_at", "asc").onSnapshot(snap => {
-        const box = document.getElementById("chat-messages");
-        box.innerHTML = "";
-        snap.forEach(doc => {
-          const m = doc.data();
-          const isMine = m.sender_id === currentUser.uid && m.receiver_id === uid;
-          const isTheirs = m.sender_id === uid && m.receiver_id === currentUser.uid;
-          if (!isMine && !isTheirs) return;
-
-          // Si c'est un message reçu et non encore vu -> le marquer "Vu" immédiatement
-          if (isTheirs && m.seen !== true) {
-            db.collection("messages").doc(doc.id).update({ seen: true, seen_at: Date.now() }).catch(() => {});
+    async function openChat(userId, name) {
+      switchTab("chat");
+      activeChatId = userId;
+      document.getElementById("picker-area").classList.add("hidden");
+      db.collection("profiles").doc(userId).onSnapshot(pSnap => {
+        chatPeerData = pSnap.exists ? pSnap.data() : {};
+        const isOnline = chatPeerData.last_seen && (Date.now() - chatPeerData.last_seen < 120000);
+        document.getElementById("chat-status").innerText = isOnline ? "🟢 En ligne" : "Hors ligne";
+        document.getElementById("chat-top-av").innerHTML = avHtml(chatPeerData, false, false);
+      });
+      const roomId = [currentUser.uid, userId].sort().join("_");
+      if (unsubChat) unsubChat();
+      unsubChat = db.collection("chats").doc(roomId).collection("messages").orderBy("created_at", "asc").onSnapshot(snap => {
+        const box = document.getElementById("chat-box");
+        box.innerHTML = `<div class="chat-welcome">Vous discutez avec ${name}</div>`;
+        snap.forEach(d => {
+          const m = d.data();
+          const isMine = m.sender_id === currentUser.uid;
+          if (!isMine && m.seen !== true) {
+            db.collection("chats").doc(roomId).collection("messages").doc(d.id).update({ seen: true, seen_at: Date.now() }).catch(() => {});
           }
-
           const div = document.createElement("div");
           div.className = "bubble " + (isMine ? "b-me" : "b-other");
-          const content = m.media_url
+          const body = m.media_url
             ? (m.media_type === "audio" ? `<audio controls src="${m.media_url}" style="max-width:200px;"></audio>` : `<img src="${m.media_url}" style="max-width:200px; border-radius:8px;">`)
             : (m.text || "");
-          const statusTxt = isMine
-            ? `<div style="font-size:10px; text-align:right; margin-top:3px; opacity:0.85;">${m.seen ? '✓✓ Vu' : '✓ Envoyé'}</div>`
+          const vuHtml = isMine
+            ? `<div style="font-size:10px; text-align:right; margin-top:3px; opacity:0.85;">${m.seen ? "✓✓ Vu" : "✓ Envoyé"}</div>`
             : "";
-          div.innerHTML = `${content}${statusTxt}`;
+          div.innerHTML = `${body}${vuHtml}`;
           box.appendChild(div);
         });
         box.scrollTop = box.scrollHeight;
       });
-        }
+    }
 
     document.getElementById("btn-toggle-emoji").onclick = () => { const area = document.getElementById("picker-area"); area.classList.toggle("hidden"); area.innerHTML = `<div class="emoji-grid">${EMOJIS.map(e => `<span onclick="document.getElementById('msg-input').value+='${e}'; document.getElementById('btn-send').innerText='➤';">${e}</span>`).join("")}</div>`; };
     document.getElementById("btn-toggle-gif").onclick = () => { const area = document.getElementById("picker-area"); area.classList.toggle("hidden"); const list = ["10002494", "3o7aD2d7hy9ktXNDP2", "l0MYt5jPR6QX5pnqM", "26u4cqiYI30juCOGY", "xT9IgG50Fb7Mi0prBC", "l3q2K5jinAlChoCLS"]; area.innerHTML = `<div class="gif-grid">${list.map(id => { const u = "https://media." + "giphy" + ".com/media/" + id + "/200.gif"; return `<img src="${u}" onclick="sendGif('${u}')">`; }).join("")}</div>`; };
