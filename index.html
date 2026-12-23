@@ -929,6 +929,51 @@
           const p = { id: doc.id, ...doc.data() };
           count++;
           const isOnline = p.last_seen && (Date.now() - p.last_seen < 120000);
+    async function loadChatList() {
+      const box = document.getElementById("chat-list");
+      setLoading(true);
+      try {
+        const cutoff48 = Date.now() - 172800000;
+        const [pSnap, fSnap, recentSnap] = await Promise.all([
+          db.collection("profiles").get(),
+          db.collection("friendships").get(),
+          db.collection("posts").where("created_at", ">", cutoff48).get()
+        ]);
+
+        const newPostsByUser = {};
+        recentSnap.forEach(d => {
+          const pData = d.data();
+          const lastSeen = Number(localStorage.getItem("seen_posts_" + pData.user_id) || 0);
+          if (pData.created_at > lastSeen) {
+            newPostsByUser[pData.user_id] = (newPostsByUser[pData.user_id] || 0) + 1;
+          }
+        });
+
+        const friendIds = new Set();
+        fSnap.forEach(d => {
+          const r = d.data();
+          if (r.status === "accepted") {
+            if (r.sender_id === currentUser.uid) friendIds.add(r.receiver_id);
+            if (r.receiver_id === currentUser.uid) friendIds.add(r.sender_id);
+          }
+        });
+
+        const unreadByUser = {};
+        for (const fid of friendIds) {
+          const roomId = [currentUser.uid, fid].sort().join("_");
+          const mSnap = await db.collection("chats").doc(roomId).collection("messages").where("seen", "==", false).get();
+          let uCount = 0;
+          mSnap.forEach(md => { if (md.data().sender_id === fid) uCount++; });
+          if (uCount > 0) unreadByUser[fid] = uCount;
+        }
+
+        box.innerHTML = "";
+        let count = 0;
+        pSnap.forEach(doc => {
+          if (doc.id === currentUser.uid || !friendIds.has(doc.id)) return;
+          const p = { id: doc.id, ...doc.data() };
+          count++;
+          const isOnline = p.last_seen && (Date.now() - p.last_seen < 120000);
           const unread = unreadByUser[doc.id] || 0;
           const unreadBadge = unread > 0
             ? `<span style="background:#1877f2; color:#fff; font-size:12px; font-weight:800; padding:3px 9px; border-radius:999px;">${unread}</span>`
@@ -946,6 +991,7 @@
       } finally {
         setLoading(false);
       }
+    }   
       
     document.getElementById("msg-input").oninput = (e) => { document.getElementById("btn-send").innerText = e.target.value.trim() ? "➤" : "👍"; };
     document.getElementById("btn-chat-gear").onclick = () => document.getElementById("chat-settings-panel").classList.toggle("hidden");
