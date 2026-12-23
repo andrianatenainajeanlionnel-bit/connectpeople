@@ -631,22 +631,6 @@
         let count = 0;
         pSnap.forEach(doc => {
           if (doc.id === currentUser.uid) return;
-          const p = { id: doc.id, ...doc.data() };
-          const rel = rels.find(r => r.sender_id === doc.id || r.receiver_id === doc.id);
-          const isFriend = rel && rel.status === "accepted";
-
-          // Sans recherche : afficher uniquement les amis d'amis ou les demandes en cours
-          if (!q && !friendsOfFriends.has(doc.id) && !rel) return;
-          // Avec recherche : filtrer par le nom tapé
-          if (q && !p.full_name.toLowerCase().includes(q)) return;
-
-          count++;
-          const mutualBadge = (!isFriend && friendsOfFriends.has(doc.id)) ? `<span style="font-size:11px; color:#1877f2; display:block;">👥 Ami(e) en commun</span>` : "";
-          let btn = `<button class="btn btn-sm add-btn">+ Ajouter</button>`;
-          if (rel) {
-            if (isFriend) btn = `<span style="font-size:13px; color:#1877f2; font-weight:700;">Amis ✓</span>`;
-            else if (rel.sender_id === currentUser.uid) btn = `<button class="btn-gray btn-sm" disabled>Envoyée</button>`;
-            else btn = `<button class="btn btn-sm acc-btn">Accepter</button>`;
     async function loadPeople() {
       const q = document.getElementById("search-box").value.trim().toLowerCase();
       const box = document.getElementById("people-container");
