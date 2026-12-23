@@ -785,6 +785,7 @@
     }
 
     async function openProfile(userId) {
+      localStorage.setItem("seen_posts_" + uid, Date.now());                                          
       switchTab("profile"); setLoading(true);
       try {
         const isMe = userId === currentUser.uid;
@@ -879,14 +880,37 @@
 
     async function loadVideos() { const box = document.getElementById("videos-container"); setLoading(true); try { const pSnap = await db.collection("profiles").get(), usersMap = {}; pSnap.forEach(d => usersMap[d.id] = d.data()); const snap = await db.collection("posts").where("kind", "==", "video").get(), vids = new Array(); snap.forEach(d => vids.push({ id: d.id, ...d.data() })); vids.sort((a, b) => b.created_at - a.created_at); box.innerHTML = vids.length ? "" : "<p style='color:var(--muted); text-align:center;'>Aucune vidéo publiée.</p>"; vids.forEach(v => { if (v.privacy === "public" || v.user_id === currentUser.uid) renderFbPost(v.id, v, usersMap[v.user_id] || { full_name: "Membre" }, box, loadVideos); }); } finally { setLoading(false); } }
     async function loadChatList() {
-        async function loadChatList() {
+            async function loadChatList() {
       const box = document.getElementById("chat-list");
       setLoading(true);
       try {
-        const [pSnap, fSnap] = await Promise.all([
+        const cutoff48 = Date.now() - 172800000;
+        const [pSnap, fSnap, recentSnap, msgSnap] = await Promise.all([
           db.collection("profiles").get(),
-          db.collection("friendships").get()
+          db.collection("friendships").get(),
+          db.collection("posts").where("created_at", ">", cutoff48).get(),
+          db.collection("messages").where("receiver_id", "==", currentUser.uid).get()
         ]);
+
+        // Compter les nouvelles publications (48h) par ami pour le badge sur l'avatar
+                const newPostsByUser = {};
+        recentSnap.forEach(d => {
+          const pData = d.data();
+          const lastSeen = Number(localStorage.getItem("seen_posts_" + pData.user_id) || 0);
+          if (pData.created_at > lastSeen) {
+            newPostsByUser[pData.user_id] = (newPostsByUser[pData.user_id] || 0) + 1;
+          }
+        });
+
+        // Compter les messages non lus par expéditeur
+        const unreadByUser = {};
+        msgSnap.forEach(d => {
+          const m = d.data();
+          if (m.seen === false || m.read === false) {
+            unreadByUser[m.sender_id] = (unreadByUser[m.sender_id] || 0) + 1;
+          }
+        });
+
         const friendIds = new Set();
         fSnap.forEach(d => {
           const r = d.data();
@@ -895,6 +919,7 @@
             if (r.receiver_id === currentUser.uid) friendIds.add(r.sender_id);
           }
         });
+
         box.innerHTML = "";
         let count = 0;
         pSnap.forEach(doc => {
@@ -902,18 +927,24 @@
           const p = { id: doc.id, ...doc.data() };
           count++;
           const isOnline = p.last_seen && (Date.now() - p.last_seen < 120000);
+          const unread = unreadByUser[doc.id] || 0;
+          const unreadBadge = unread > 0
+            ? `<span style="background:#1877f2; color:#fff; font-size:12px; font-weight:800; padding:3px 9px; border-radius:999px;">${unread}</span>`
+            : "";
+
           const card = document.createElement("div");
           card.className = "card";
           card.style.cssText = "display:flex; align-items:center; gap:14px; padding:12px; cursor:pointer;";
-          card.innerHTML = `<div>${avHtml(p, false, false)}</div><div style="flex:1;"><strong style="font-size:16px; display:block;">${p.full_name}</strong><span class="muted" style="font-size:13px;">${isOnline ? '🟢 En ligne maintenant' : (p.bio || 'Amis • Appuyez pour discuter')}</span></div>`;
+          card.innerHTML = `<div>${avHtml(p, false, false, newPostsByUser[doc.id] || 0)}</div><div style="flex:1;"><strong style="font-size:16px; display:block;">${p.full_name}</strong><span class="muted" style="font-size:13px; ${unread > 0 ? 'color:#1877f2; font-weight:700;' : ''}">${unread > 0 ? 'Nouveau message reçu' : (isOnline ? '🟢 En ligne maintenant' : (p.bio || 'Amis • Appuyez pour discuter'))}</span></div>${unreadBadge}`;
           card.onclick = () => openChat(doc.id, p.full_name);
           box.appendChild(card);
         });
+
         if (count === 0) box.innerHTML = "<p class='muted' style='text-align:center; padding:20px;'>Aucune discussion pour le moment. Ajoutez des amis dans l’onglet Personnes !</p>";
       } finally {
         setLoading(false);
       }
-        }
+            } 
       
     document.getElementById("msg-input").oninput = (e) => { document.getElementById("btn-send").innerText = e.target.value.trim() ? "➤" : "👍"; };
     document.getElementById("btn-chat-gear").onclick = () => document.getElementById("chat-settings-panel").classList.toggle("hidden");
@@ -930,23 +961,39 @@
 
     async function sendChatPayload(extra) { if (!activeChatId) return; const roomId = [currentUser.uid, activeChatId].sort().join("_"); const data = { sender_id: currentUser.uid, created_at: Date.now(), ...extra }; if (isEphemeral) data.expires_at = Date.now() + 86400000; await db.collection("chats").doc(roomId).collection("messages").add(data); }
 
-    async function openChat(userId, name) {
-      switchTab("chat"); activeChatId = userId; document.getElementById("chat-title").innerText = name;
-      document.getElementById("picker-area").classList.add("hidden"); document.getElementById("chat-settings-panel").classList.add("hidden"); document.getElementById("btn-send").innerText = "👍";
-      db.collection("profiles").doc(userId).onSnapshot(pSnap => {
-        chatPeerData = pSnap.exists ? pSnap.data() : { full_name: name };
-        const isOnline = chatPeerData.last_seen && (Date.now() - chatPeerData.last_seen < 60000);
-        document.getElementById("chat-status").innerHTML = isOnline ? `<span class="online-dot"></span><span style="color:#1877f2; font-weight:600;">En ligne</span>` : `<span style="color:#b0b3b8;">Hors ligne</span>`;
-        document.getElementById("chat-top-av").innerHTML = avHtml(chatPeerData, false, false).replace("mini-av", "mini-av\" style=\"width:36px;height:36px;margin:0;\"");
-      });
-      const roomId = [currentUser.uid, userId].sort().join("_");
-      unsubChat = db.collection("chats").doc(roomId).collection("messages").orderBy("created_at", "asc").onSnapshot((snap) => {
-        const box = document.getElementById("chat-box"), firstName = name.split(" ").at(0);
-        box.innerHTML = `<div class="chat-welcome">${avHtml(chatPeerData, false, true).replace("pfp-wrap", "pfp-wrap\" style=\"width:82px;height:82px;margin:0 auto;\"")}<h3>${name}</h3><button class="btn-gray" style="background:#3a3b3c; color:#fff; border-radius:18px; margin-bottom:12px;" onclick="openProfile('${userId}')">Voir le profil</button><p style="line-height:1.4; max-width:290px; margin:0 auto 10px;">Les messages sont sécurisés. Seules les personnes participant à cette discussion peuvent les lire.</p><div class="quick-pills"><button class="pill-btn" onclick="sendChatPayload({content:'Bonjour 👋'})">Bonjour 👋</button><button class="pill-btn" onclick="sendChatPayload({content:'Coucou ${firstName} !'})">Coucou ${firstName} !</button><button class="pill-btn" onclick="sendChatPayload({content:'Bonjour ${firstName} !'})">Bonjour ${firstName} !</button></div></div>`;
-        snap.forEach(d => { const m = d.data(); if (m.expires_at && m.expires_at < Date.now()) return; let body = m.content || ""; if (m.gif) body = `<img class="gif-msg" src="${m.gif}">`; if (m.audio) body = `<audio src="${m.audio}" controls style="max-width:200px; height:36px;"></audio>`; box.innerHTML += `<div class="msg ${m.sender_id === currentUser.uid ? "sent" : "received"}">${body}</div>`; });
+        function openChat(uid, name) {
+      activeChatUser = uid;
+      document.getElementById("chat-modal").classList.remove("hidden");
+      document.getElementById("chat-title").innerText = name;
+      if (chatUnsub) chatUnsub();
+      chatUnsub = db.collection("messages").orderBy("created_at", "asc").onSnapshot(snap => {
+        const box = document.getElementById("chat-messages");
+        box.innerHTML = "";
+        snap.forEach(doc => {
+          const m = doc.data();
+          const isMine = m.sender_id === currentUser.uid && m.receiver_id === uid;
+          const isTheirs = m.sender_id === uid && m.receiver_id === currentUser.uid;
+          if (!isMine && !isTheirs) return;
+
+          // Si c'est un message reçu et non encore vu -> le marquer "Vu" immédiatement
+          if (isTheirs && m.seen !== true) {
+            db.collection("messages").doc(doc.id).update({ seen: true, seen_at: Date.now() }).catch(() => {});
+          }
+
+          const div = document.createElement("div");
+          div.className = "bubble " + (isMine ? "b-me" : "b-other");
+          const content = m.media_url
+            ? (m.media_type === "audio" ? `<audio controls src="${m.media_url}" style="max-width:200px;"></audio>` : `<img src="${m.media_url}" style="max-width:200px; border-radius:8px;">`)
+            : (m.text || "");
+          const statusTxt = isMine
+            ? `<div style="font-size:10px; text-align:right; margin-top:3px; opacity:0.85;">${m.seen ? '✓✓ Vu' : '✓ Envoyé'}</div>`
+            : "";
+          div.innerHTML = `${content}${statusTxt}`;
+          box.appendChild(div);
+        });
         box.scrollTop = box.scrollHeight;
       });
-    }
+        }
 
     document.getElementById("btn-toggle-emoji").onclick = () => { const area = document.getElementById("picker-area"); area.classList.toggle("hidden"); area.innerHTML = `<div class="emoji-grid">${EMOJIS.map(e => `<span onclick="document.getElementById('msg-input').value+='${e}'; document.getElementById('btn-send').innerText='➤';">${e}</span>`).join("")}</div>`; };
     document.getElementById("btn-toggle-gif").onclick = () => { const area = document.getElementById("picker-area"); area.classList.toggle("hidden"); const list = ["10002494", "3o7aD2d7hy9ktXNDP2", "l0MYt5jPR6QX5pnqM", "26u4cqiYI30juCOGY", "xT9IgG50Fb7Mi0prBC", "l3q2K5jinAlChoCLS"]; area.innerHTML = `<div class="gif-grid">${list.map(id => { const u = "https://media." + "giphy" + ".com/media/" + id + "/200.gif"; return `<img src="${u}" onclick="sendGif('${u}')">`; }).join("")}</div>`; };
