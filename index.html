@@ -366,6 +366,7 @@
   </div>
     <script>
         const firebaseConfig = {
+          window.onerror = function(msg, url, line) { alert("Erreur ligne " + line + " : " + msg); };
       apiKey: "AIzaSyCgPLHxP8SFIzlkpwkWDGsHcendhS-ndzI",
       authDomain: "https://firebaseapp.com",
       projectId: "connectpeople-a8e4d",
