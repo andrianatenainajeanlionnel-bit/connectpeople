@@ -590,8 +590,8 @@
       e.target.value = "";
     };
 
-    async function loadPeople() {
-      const q = document.getElementById("search-box").value.toLowerCase();
+        async function loadPeople() {
+      const q = document.getElementById("search-box").value.trim().toLowerCase();
       const box = document.getElementById("people-container");
       try {
         const cutoff48 = Date.now() - 172800000;
@@ -599,31 +599,78 @@
         const newPostsByUser = {};
         recentSnap.forEach(d => { const u = d.data().user_id; newPostsByUser[u] = (newPostsByUser[u] || 0) + 1; });
 
-        const pSnap = await db.collection("profiles").get(), fSnap = await db.collection("friendships").get(), rels = new Array();
-        fSnap.forEach(d => rels.push({ id: d.id, ...d.data() }));
+        const [pSnap, fSnap] = await Promise.all([
+          db.collection("profiles").get(),
+          db.collection("friendships").get()
+        ]);
+
+        const rels = [], myFriends = new Set(), allAccepted = [];
+        fSnap.forEach(d => {
+          const r = { id: d.id, ...d.data() };
+          if (r.sender_id === currentUser.uid || r.receiver_id === currentUser.uid) rels.push(r);
+          if (r.status === "accepted") {
+            allAccepted.push(r);
+            if (r.sender_id === currentUser.uid) myFriends.add(r.receiver_id);
+            if (r.receiver_id === currentUser.uid) myFriends.add(r.sender_id);
+          }
+        });
+
+        // Algorithme : Amis de mes amis (2e degré)
+        const friendsOfFriends = new Set();
+        allAccepted.forEach(r => {
+          if (myFriends.has(r.sender_id) && r.receiver_id !== currentUser.uid && !myFriends.has(r.receiver_id)) {
+            friendsOfFriends.add(r.receiver_id);
+          }
+          if (myFriends.has(r.receiver_id) && r.sender_id !== currentUser.uid && !myFriends.has(r.sender_id)) {
+            friendsOfFriends.add(r.sender_id);
+          }
+        });
+
         box.innerHTML = "";
+        let count = 0;
         pSnap.forEach(doc => {
           if (doc.id === currentUser.uid) return;
           const p = { id: doc.id, ...doc.data() };
-          if (!p.full_name.toLowerCase().includes(q) && !(p.bio || "").toLowerCase().includes(q)) return;
-          const rel = rels.find(r => (r.sender_id === currentUser.uid && r.receiver_id === p.id) || (r.receiver_id === currentUser.uid && r.sender_id === p.id));
+          const rel = rels.find(r => r.sender_id === doc.id || r.receiver_id === doc.id);
           const isFriend = rel && rel.status === "accepted";
+
+          // Sans recherche : afficher uniquement les amis d'amis ou les demandes en cours
+          if (!q && !friendsOfFriends.has(doc.id) && !rel) return;
+          // Avec recherche : filtrer par le nom tapé
+          if (q && !p.full_name.toLowerCase().includes(q)) return;
+
+          count++;
+          const mutualBadge = (!isFriend && friendsOfFriends.has(doc.id)) ? `<span style="font-size:11px; color:#1877f2; display:block;">👥 Ami(e) en commun</span>` : "";
           let btn = `<button class="btn btn-sm add-btn">+ Ajouter</button>`;
           if (rel) {
-            if (isFriend) btn = `<span style="font-size:12px; color:#1877f2; font-weight:700;">Amis ✓</span>`;
-            else if (rel.sender_id === currentUser.uid) btn = `<button class="btn-gray" disabled>Envoyée</button>`;
+            if (isFriend) btn = `<span style="font-size:13px; color:#1877f2; font-weight:700;">Amis ✓</span>`;
+            else if (rel.sender_id === currentUser.uid) btn = `<button class="btn-gray btn-sm" disabled>Envoyée</button>`;
             else btn = `<button class="btn btn-sm acc-btn">Accepter</button>`;
           }
-          const card = document.createElement("div"); card.className = "card pad";
-          card.innerHTML = `<div style="display:flex; align-items:center; justify-content:space-between;"><div class="p-click" style="display:flex; align-items:center; flex:1;">${avHtml(p, p.locked && !isFriend, false, newPostsByUser[p.id] || 0)}<div><strong style="font-size:15px;">${p.full_name} ${p.locked ? '🔒' : ''}</strong><p style="font-size:12px; color:var(--muted);">${p.bio || ''}</p></div></div><div style="display:flex; gap:6px; align-items:center;">${btn}<button class="btn-gray c-btn">💬</button></div></div>`;
-          card.querySelector(".p-click").onclick = () => openProfile(p.id);
-          card.querySelector(".c-btn").onclick = () => openChat(p.id, p.full_name);
-          if (card.querySelector(".add-btn")) card.querySelector(".add-btn").onclick = async () => { await db.collection("friendships").add({ sender_id: currentUser.uid, receiver_id: p.id, status: "pending" }); loadPeople(); };
-          if (card.querySelector(".acc-btn")) card.querySelector(".acc-btn").onclick = async () => { await db.collection("friendships").doc(rel.id).update({ status: "accepted" }); loadPeople(); };
+          const card = document.createElement("div");
+          card.className = "card";
+          card.style.cssText = "display:flex; justify-content:space-between; align-items:center;";
+          card.innerHTML = `<div class="p-click" style="display:flex; align-items:center; gap:10px; flex:1; cursor:pointer;">${avHtml(p, false, false, newPostsByUser[doc.id] || 0)}<div><strong>${p.full_name}</strong><br><span class="muted">${p.bio || ""}</span>${mutualBadge}</div></div><div style="display:flex; gap:6px; align-items:center;">${btn}<button class="btn-gray btn-sm c-btn">💬</button></div>`;
+          card.querySelector(".p-click").onclick = () => openProfile(doc.id);
+          card.querySelector(".c-btn").onclick = () => openChat(doc.id, p.full_name);
+          if (card.querySelector(".add-btn")) card.querySelector(".add-btn").onclick = async () => {
+            await db.collection("friendships").add({ sender_id: currentUser.uid, receiver_id: doc.id, status: "pending", created_at: Date.now() });
+            loadPeople();
+          };
+          if (card.querySelector(".acc-btn")) card.querySelector(".acc-btn").onclick = async () => {
+            await db.collection("friendships").doc(rel.id).update({ status: "accepted" });
+            loadPeople();
+          };
           box.appendChild(card);
         });
+
+        if (count === 0) {
+          box.innerHTML = q
+            ? "<p class='muted' style='text-align:center; padding:20px;'>Aucun utilisateur trouvé pour cette recherche.</p>"
+            : "<p class='muted' style='text-align:center; padding:20px;'>Aucune suggestion d’amis en commun pour le moment. Utilisez la barre de recherche ci-dessus pour trouver vos proches !</p>";
+        }
       } catch (e) {}
-    }
+        }
 
     async function loadRequests() {
       setLoading(true);
@@ -768,8 +815,41 @@
     };
 
     async function loadVideos() { const box = document.getElementById("videos-container"); setLoading(true); try { const pSnap = await db.collection("profiles").get(), usersMap = {}; pSnap.forEach(d => usersMap[d.id] = d.data()); const snap = await db.collection("posts").where("kind", "==", "video").get(), vids = new Array(); snap.forEach(d => vids.push({ id: d.id, ...d.data() })); vids.sort((a, b) => b.created_at - a.created_at); box.innerHTML = vids.length ? "" : "<p style='color:var(--muted); text-align:center;'>Aucune vidéo publiée.</p>"; vids.forEach(v => { if (v.privacy === "public" || v.user_id === currentUser.uid) renderFbPost(v.id, v, usersMap[v.user_id] || { full_name: "Membre" }, box, loadVideos); }); } finally { setLoading(false); } }
-    async function loadChatList() { const box = document.getElementById("chats-list"); setLoading(true); try { const pSnap = await db.collection("profiles").get(); box.innerHTML = ""; pSnap.forEach(d => { if (d.id === currentUser.uid) return; const u = d.data(), card = document.createElement("div"); card.className = "card pad"; card.innerHTML = `<div style="display:flex; align-items:center; justify-content:space-between;"><div style="display:flex; align-items:center;">${avHtml(u, u.locked)}<div><strong>${u.full_name}</strong><p style="font-size:12px; color:var(--muted);">Appuyez pour discuter</p></div></div><span style="font-size:18px;">💬</span></div>`; card.onclick = () => openChat(d.id, u.full_name); box.appendChild(card); }); if (!box.innerHTML) box.innerHTML = "<p style='color:var(--muted); text-align:center; padding:20px;'>Aucune autre personne inscrite.</p>"; } finally { setLoading(false); } }
-
+    async function loadChatList() {
+      const box = document.getElementById("chat-list");
+      setLoading(true);
+      try {
+        const [pSnap, fSnap] = await Promise.all([
+          db.collection("profiles").get(),
+          db.collection("friendships").get()
+        ]);
+        const friendIds = new Set();
+        fSnap.forEach(d => {
+          const r = d.data();
+          if (r.status === "accepted") {
+            if (r.sender_id === currentUser.uid) friendIds.add(r.receiver_id);
+            if (r.receiver_id === currentUser.uid) friendIds.add(r.sender_id);
+          }
+        });
+        box.innerHTML = "";
+        let count = 0;
+        pSnap.forEach(doc => {
+          if (doc.id === currentUser.uid || !friendIds.has(doc.id)) return;
+          const p = { id: doc.id, ...doc.data() };
+          count++;
+          const card = document.createElement("div");
+          card.className = "card";
+          card.style.cssText = "display:flex; justify-content:space-between; align-items:center; cursor:pointer;";
+          card.innerHTML = `<div style="display:flex; align-items:center; gap:10px;">${avHtml(p, false, false)}<div><strong>${p.full_name}</strong><br><span class="muted">Appuyez pour discuter</span></div></div><span style="font-size:20px; color:#65676b;">💬</span>`;
+          card.onclick = () => openChat(doc.id, p.full_name);
+          box.appendChild(card);
+        });
+        if (count === 0) box.innerHTML = "<p class='muted' style='text-align:center; padding:20px;'>Aucune discussion pour le moment. Ajoutez des amis dans l’onglet Personnes !</p>";
+      } finally {
+        setLoading(false);
+      }
+       }
+      
     document.getElementById("msg-input").oninput = (e) => { document.getElementById("btn-send").innerText = e.target.value.trim() ? "➤" : "👍"; };
     document.getElementById("btn-chat-gear").onclick = () => document.getElementById("chat-settings-panel").classList.toggle("hidden");
     document.getElementById("btn-chat-view-prof").onclick = () => { document.getElementById("chat-settings-panel").classList.add("hidden"); openProfile(activeChatId); };
