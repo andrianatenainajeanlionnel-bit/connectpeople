@@ -397,7 +397,7 @@
             const u = "https://api." + "cloudinary" + ".com/v1_1/" + CLOUD_NAME + "/auto/upload";
       const res = await fetch(u, { method: "POST", body: fd });
       const data = await res.json();
-      if (!data.secure_url) throw new Error("Échec d'envoi média");
+            if (!data.secure_url) throw new Error(data.error ? data.error.message : "Échec d'envoi média");
       return { url: data.secure_url, type: data.resource_type };
     }
 
