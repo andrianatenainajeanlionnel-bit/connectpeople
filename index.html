@@ -567,9 +567,10 @@
       try {
         const mediaList = new Array();
         for (const f of files) mediaList.push(await uploadCloudinary(f));
+                const privacy = document.getElementById("post-privacy") ? document.getElementById("post-privacy").value : "public";
         await db.collection("posts").add({
-          user_id: currentUser.uid, author_name: myProfile.full_name || "Utilisateur",
-          text, media: mediaList, likes: new Array(), comments: new Array(), created_at: Date.now()
+          user_id: currentUser.uid, author_name: myProfile.full_name || "Utilisateur", author_photo: myProfile.avatar_url || "",
+          text, media: mediaList, privacy, likes: new Array(), comments: new Array(), created_at: Date.now()
         });
         document.getElementById("post-text").value = "";
         document.getElementById("post-files").value = "";
@@ -628,22 +629,44 @@
       return card;
     }
 
-    async function loadFeed() {
-      const box = document.getElementById("feed-container");
-      const snap = await db.collection("posts").orderBy("created_at", "desc").limit(30).get();
-      box.innerHTML = "";
-      snap.forEach(doc => box.appendChild(renderPostCard(doc.id, doc.data())));
-    }
+      async function loadFeed() {
+    loadPeople();
+  }
 
-    async function loadVideos() {
-      const box = document.getElementById("videos-container");
-      const snap = await db.collection("posts").orderBy("created_at", "desc").limit(40).get();
-      box.innerHTML = "";
-      snap.forEach(doc => {
-        const p = doc.data();
-        if (Array.isArray(p.media) && p.media.some(m => m.type === "video")) box.appendChild(renderPostCard(doc.id, p));
-      });
-    }
+  async function loadVideos() {
+    const box = document.getElementById("videos-container");
+    const [snap, fSnap] = await Promise.all([
+      db.collection("posts").orderBy("created_at", "desc").limit(40).get(),
+      db.collection("friendships").get()
+    ]);
+    const myFriends = new Set();
+    fSnap.forEach(d => {
+      const f = d.data();
+      if (f.status === "accepted") {
+        if (f.sender_id === currentUser.uid) myFriends.add(f.receiver_id);
+        if (f.receiver_id === currentUser.uid) myFriends.add(f.sender_id);
+      }
+    });
+    box.innerHTML = "";
+    snap.forEach(doc => {
+      const p = doc.data();
+      const canSee = (p.user_id === currentUser.uid) || (!p.privacy || p.privacy === "public") || myFriends.has(p.user_id);
+      if (!canSee || !Array.isArray(p.media)) return;
+      const vid = p.media.find(m => m.type === "video");
+      if (!vid) return;
+      const likes = Array.isArray(p.likes) ? p.likes : [];
+      const slide = document.createElement("div");
+      slide.className = "tk-slide";
+      slide.innerHTML = `<video src="${vid.url}" loop playsinline onclick="this.paused?this.play():this.pause()"></video><div class="tk-info"><strong style="cursor:pointer;" onclick="openProfile('${p.user_id}')">@${p.author_name}</strong> <span style="font-size:11px; opacity:0.85;">(${p.privacy === "friends" ? "👥 Amis" : "🌍 Public"})</span><p style="margin:6px 0 0; font-size:14px;">${p.text || ""}</p></div><div class="tk-side"><button class="tk-act tk-like">❤️<br><span style="font-size:11px;">${likes.length}</span></button><button class="tk-act" onclick="openProfile('${p.user_id}')">👤</button></div>`;
+      slide.querySelector(".tk-like").onclick = async () => {
+        const idx = likes.indexOf(currentUser.uid);
+        if (idx === -1) likes.push(currentUser.uid); else likes.splice(idx, 1);
+        await db.collection("posts").doc(doc.id).update({ likes });
+        loadVideos();
+      };
+      box.appendChild(slide);
+    });
+  }
          // PERSONNES, SUGGESTIONS (AMIS D'AMIS) & RECHERCHE
     document.getElementById("search-box").oninput = () => loadPeople();
 
