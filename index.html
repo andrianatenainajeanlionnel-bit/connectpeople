@@ -522,7 +522,7 @@ body { top: 0 !important; }
         myProfile = snap.exists ? snap.data() : { full_name: user.displayName || "Utilisateur", bio: "", followers: [] };
       }).catch(() => {});
       db.collection("profiles").doc(user.uid).update({ last_seen: Date.now() }).catch(() => {});
-      setInterval(() => { if (currentUser) db.collection("profiles").doc(currentUser.uid).update({ last_seen: Date.now(now( ) }).catch(() => {}); }, 60000
+            setInterval(() => { if (currentUser) db.collection("profiles").doc(currentUser.uid).update({ last_seen: Date.now() }).catch(() => {}); }, 60000);
     });
 
     // STORIES 24H
