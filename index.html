@@ -903,7 +903,9 @@
           const card = document.createElement("div");
           card.className = "card";
           card.style.cssText = "display:flex; align-items:center; gap:14px; padding:12px; cursor:pointer;";
-          card.innerHTML = `<div>${avHtml(p, false, false, newPostsByUser[doc.id] || 0)}</div><div style="flex:1;"><strong style="font-size:16px; display:block;">${p.full_name}</strong><span class="muted" style="font-size:13px; ${unread > 0 ? 'color:#1877f2; font-weight:700;' : ''}">${unread > 0 ? 'Nouveau message reçu' : (isOnline ? '🟢 En ligne maintenant' : (p.bio || 'Amis • Appuyez pour discuter'))}</span></div>${unreadBadge}`;
+                card.innerHTML = `<div class="chat-av-link" style="cursor:pointer;">${avHtml(p, !!newPostsByUser[doc.id], unreadBadge)}</div><div class="chat-open-link" style="flex:1; cursor:pointer;"><strong>${p.full_name}</strong><br><span class="muted">${isOnline ? "🟢 En ligne" : "Appuyez pour discuter"}</span></div><span style="font-size:20px;">💬</span>`;
+      card.querySelector(".chat-av-link").onclick = (ev) => { ev.stopPropagation(); openProfile(doc.id); };
+      card.querySelector(".chat-open-link").onclick = () => openChat(doc.id, p.full_name, p.avatar_url || "");newPostsByUser[doc.id] || 0)}</div><div style="flex:1;"><strong style="font-size:16px; display:block;">${p.full_name}</strong><span class="muted" style="font-size:13px; ${unread > 0 ? 'color:#1877f2; font-weight:700;' : ''}">${unread > 0 ? 'Nouveau message reçu' : (isOnline ? '🟢 En ligne maintenant' : (p.bio || 'Amis • Appuyez pour discuter'))}</span></div>${unreadBadge}`;
           card.onclick = () => openChat(doc.id, p.full_name);
           box.appendChild(card);
         });
