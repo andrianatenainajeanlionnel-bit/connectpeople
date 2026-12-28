@@ -1087,7 +1087,22 @@
       try { await db.collection("profiles").doc(currentUser.uid).delete(); await currentUser.delete(); }
       catch (err) { alert("Reconnectez-vous avant de supprimer le compte : " + err.message); }
     };
-  </script>
+   // === DÉTECTION AUTOMATIQUE DE MISE À JOUR ===
+  const CURRENT_APP_VERSION = "1.0.1";
+  async function checkAppUpdate() {
+    try {
+      const r = await fetch("/version.json?t=" + Date.now(), { cache: "no-store" });
+      const data = await r.json();
+      if (data.version && data.version !== CURRENT_APP_VERSION) {
+        const banner = document.createElement("div");
+        banner.style.cssText = "position:fixed; bottom:74px; left:12px; right:12px; background:#1877f2; color:#fff; padding:12px 14px; border-radius:12px; display:flex; align-items:center; justify-content:space-between; z-index:9999; box-shadow:0 4px 16px rgba(0,0,0,0.4); font-size:13px; font-weight:600;";
+        banner.innerHTML = `<span>🚀 Nouvelle mise à jour (${data.version}) disponible !</span><button style="background:#fff; color:#1877f2; border:none; padding:6px 12px; border-radius:8px; font-weight:700; cursor:pointer;" onclick="location.reload(true)">Mettre à jour</button>`;
+        document.body.appendChild(banner);
+      }
+    } catch (e) {}
+  }
+  setTimeout(checkAppUpdate, 2500);
+    </script>
   <script data-cfasync="false" src="https://bicea.org/14/1c83a518383b1d7d024c37b4566a0be7"></script>
 </body>
 </html>
