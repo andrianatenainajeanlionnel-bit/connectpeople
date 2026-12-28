@@ -107,7 +107,7 @@
     .nav-btn.active { color: var(--fb); }
     .nav-badge { position: absolute; top: -4px; right: -8px; background: #e41e3f; color: #fff; font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 10px; }
     .muted { color: var(--muted); font-size: 13px; }
-/* === BOUTON ROND POUR LE SÉLECTEUR DE LANGUE === */
+/* === BOUTON ROND LANGUE (100% RÉACTIF SUR MOBILE) === */
 #google_translate_element {
   position: relative;
   width: 36px;
@@ -125,35 +125,25 @@
   font-size: 18px;
   pointer-events: none;
 }
-#google_translate_element .goog-te-gadget-simple {
+#google_translate_element select.goog-te-combo {
   position: absolute;
   inset: 0;
-  opacity: 0;
-  cursor: pointer;
   width: 100%;
   height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  z-index: 5;
+}
+#google_translate_element .goog-te-gadget {
+  font-size: 0 !important;
+  color: transparent !important;
 }
 .goog-te-banner-frame.skiptranslate, body > .skiptranslate {
   display: none !important;
 }
 body { top: 0 !important; }
-  </style>
-</head>
-<body>
-
-  <div id="loader-overlay" class="hidden">
-    <div class="splash-emblem">
-      <svg viewBox="0 0 240 240" width="240" height="240" xmlns="http://w3.org">
-        <defs>
-          <radialGradient id="globeGrad" cx="45%" cy="35%" r="60%">
-            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.95"/>
-            <stop offset="55%" stop-color="#1d4ed8" stop-opacity="0.85"/>
-            <stop offset="100%" stop-color="#1e1b4b" stop-opacity="0.95"/>
-          </radialGradient>
-          <linearGradient id="userBlue" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#67e8f9"/>
-            <stop offset="100%" stop-color="#0284c7"/>
-          </linearGradient>
+</style>
+  
           <linearGradient id="userPurple" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stop-color="#e879f9"/>
             <stop offset="100%" stop-color="#7e22ce"/>
@@ -1171,8 +1161,7 @@ body { top: 0 !important; }
     new google.translate.TranslateElement({
       pageLanguage: 'fr',
       includedLanguages: 'en,fr,mg,es,pt,ar,hi,zh-CN,de,ru,it,ja,ko,sw',
-      layout: google.translate.TranslateElement.InlineLayout.SIMPLE
-    }, 'google_translate_element');
+      );
   }
   (function() {
     var s = document.createElement("script");
