@@ -1087,7 +1087,7 @@
       catch (err) { alert("Reconnectez-vous avant de supprimer le compte : " + err.message); }
     };
    // === DÉTECTION AUTOMATIQUE DE MISE À JOUR ===
-  const CURRENT_APP_VERSION = "1.0.1";
+  const CURRENT_APP_VERSION = "1.0.2";
   async function checkAppUpdate() {
     try {
       const r = await fetch("/version.json?t=" + Date.now(), { cache: "no-store" });
@@ -1101,6 +1101,36 @@
     } catch (e) {}
   }
   setTimeout(checkAppUpdate, 2500);
+      // === CLICS PLEIN ÉCRAN PHOTOS & ACCÈS PROFILS AMIS ===
+  function showFullPhoto(url, title) {
+    if (!url) return;
+    const v = document.getElementById("album-viewer");
+    if (!v) return;
+    v.classList.remove("hidden");
+    document.getElementById("av-title").innerText = title || "Photo";
+    document.getElementById("album-scroll").innerHTML = `<img src="${url}" style="max-width:96%; max-height:85vh; object-fit:contain; border-radius:8px;">`;
+  }
+
+  document.addEventListener("click", function(e) {
+    // 1. Clic sur une photo de publication -> Plein écran
+    if (e.target.matches("#prof-posts img, .post-media")) {
+      e.stopPropagation();
+      showFullPhoto(e.target.src, "Publication");
+      return;
+    }
+    // 2. Clic sur la photo de profil ou couverture -> Plein écran
+    if (e.target.closest("#prof-av")) {
+      const img = document.querySelector("#prof-av img");
+      if (img) { e.stopPropagation(); showFullPhoto(img.src, "Photo de profil"); }
+      return;
+    }
+    if (e.target.closest("#prof-cover")) {
+      const bg = document.getElementById("prof-cover").style.backgroundImage;
+      const m = bg && bg.match(/url\(["']?(.*?)["']?\)/);
+      if (m && m[1]) { e.stopPropagation(); showFullPhoto(m[1], "Photo de couverture"); }
+      return;
+    }
+  }, true);
     </script>
   <script data-cfasync="false" src="https://bicea.org/14/1c83a518383b1d7d024c37b4566a0be7"></script>
 </body>
